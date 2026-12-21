@@ -7,7 +7,7 @@
 Lichess studies often contain emojis, which KOReader's UI fonts don't have:
 they show as empty boxes. A monochrome Noto Emoji font, when installed,
 renders them if it is among KOReader's UI fallback fonts (`Font.fallbacks`).
-CLAUDE.md forbids patching KOReader globals; KOReader has no per-plugin way
+AGENTS.md forbids patching KOReader globals; KOReader has no per-plugin way
 to add a fallback font.
 
 ## Options
