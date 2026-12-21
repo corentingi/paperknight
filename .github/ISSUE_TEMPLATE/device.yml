@@ -1,5 +1,5 @@
 name: It works on my device
-description: Paperknight is tested on a Kindle Paperwhite 2; tell us how it runs on yours.
+description: Paperknight is tested on a Kindle Paperwhite 2; tell us how it runs on yours (it goes in docs/devices.md).
 labels: [device report]
 body:
   - type: input
