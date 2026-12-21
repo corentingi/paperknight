@@ -46,15 +46,21 @@ case "$mode" in
         # One scenario: its own home (a fresh first launch, nothing shared
         # with the scenarios running next to it); its status in $OUT/<name>.status.
         run_one() {
-            local scenario="$1" name home log result code status
+            local scenario="$1" name home log result code status tag sw sh sdpi w2 h2 d2
             name="$(basename "$scenario" .lua)"
+            # A scenario may run at another screen: `-- screen: W H DPI` as
+            # its first line (tools/emulator/lib/screens.lua).
+            sw="$EMULATE_READER_W"; sh="$EMULATE_READER_H"; sdpi="$EMULATE_READER_DPI"
+            read -r _ tag w2 h2 d2 < "$scenario" || true
+            if [[ "$tag" == "screen:" ]]; then sw="$w2"; sh="$h2"; sdpi="$d2"; fi
             home="$BUILD/emulator-home/$name"
             log="$OUT/$name.log"; result="$OUT/$name.result"
             rm -f "$result"
             rm -rf "$home"
             mkdir -p "$home/books"
             set +e
-            HOME="$home" SDL_VIDEODRIVER=offscreen PK_SCENARIO="$(realpath "$scenario")" PK_RESULT="$result" \
+            HOME="$home" SDL_VIDEODRIVER=offscreen EMULATE_READER_W="$sw" EMULATE_READER_H="$sh" \
+                EMULATE_READER_DPI="$sdpi" PK_SCENARIO="$(realpath "$scenario")" PK_RESULT="$result" \
                 PK_SHOTS_DIR="$OUT" timeout "$timeout_s" "$KOREADER" "$home/books" >"$log" 2>&1
             code=$?
             set -e

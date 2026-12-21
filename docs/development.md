@@ -39,7 +39,13 @@ KOReader's SDL frontend runs on a desktop. We run the official Linux release:
 - Each scenario runs in its own home (`build/emulator-home/<scenario>`), two
   at a time (`PK_JOBS`), each within `PK_TIMEOUT` seconds (default 120).
 - `EMULATE_READER_W=1072 EMULATE_READER_H=1448 EMULATE_READER_DPI=300`
-  (the default) matches the Kindle Paperwhite 3 screen.
+  (the default) matches the Kindle Paperwhite 3 screen. A scenario whose
+  first line is `-- screen: W H DPI` runs at that screen instead:
+  `screens-pw2.lua` (758×1024 at 212 dpi, the smallest) and
+  `screens-scribe.lua` (1860×2480 at 300 dpi, the largest) run the layout
+  checks of `tools/emulator/lib/screens.lua` (every mode: the board whole
+  and square, the move list and buttons on screen and clear of it, a move
+  tapped and its refresh).
 - `SDL_VIDEODRIVER=offscreen` runs without a display (used by `make e2e`).
 
 See [ADR-0007](adr/0007-headless-koreader-emulator.md).
