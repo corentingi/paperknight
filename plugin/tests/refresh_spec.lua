@@ -47,4 +47,24 @@ return {
         PkRefresh.du4Available, PkRefresh.screen = available, nil
         bb:free()
     end },
+    { "du4Available: only REAGL Kindles on the PW2's driver (not Zelda, Rex, MTK: issue #3)", function(t)
+        local function device(kindle, flags)
+            flags = flags or {}
+            local d = { screen = { mech_refresh = function() end } }
+            d.isKindle = function() return kindle end
+            for _, k in ipairs({ "isREAGL", "isZelda", "isRex", "isMTK" }) do
+                local v = flags[k] or false
+                d[k] = function() return v end
+            end
+            return d
+        end
+        t.eq(PkRefresh.du4Available(device(true, { isREAGL = true })), true, "PW2")
+        t.eq(PkRefresh.du4Available(device(true, { isREAGL = true, isMTK = true })), false, "Scribe (MTK)")
+        t.eq(PkRefresh.du4Available(device(true, { isREAGL = true, isZelda = true })), false, "Oasis 2 (Zelda)")
+        t.eq(PkRefresh.du4Available(device(true, { isREAGL = true, isRex = true })), false, "PW4 (Rex)")
+        t.eq(PkRefresh.du4Available(device(true)), false, "Kindle Touch (no REAGL)")
+        t.eq(PkRefresh.du4Available(device(false)), false, "not a Kindle")
+        local d = device(true, { isREAGL = true }); d.screen.mech_refresh = nil
+        t.eq(PkRefresh.du4Available(d), false, "no mxcfb refresh")
+    end },
 }

@@ -256,8 +256,11 @@ Lever 2 above, tried on branch `exp/du4-board` and confirmed on the PW2
   `PkRefresh.boardRegion`: the region is rounded to the four levels in the
   framebuffer (the pieces' anti-aliased edges), then sent with
   `Screen:mech_refresh(false, DU4, ...)`, a partial update; UIManager gets a
-  1-pixel refresh it discards, so it adds none of its own. Elsewhere (the
-  emulator, non-Kindle devices) the usual `[partial]` is used.
+  1-pixel refresh it discards, so it adds none of its own. Only on REAGL
+  Kindles with the PW2's driver (PW2, PW3, Voyage, Oasis:
+  `PkRefresh.du4Available`): on a Kindle Scribe (MTK driver) DU4 left
+  pieces half drawn (issue #3). Elsewhere (newer Kindles, other devices,
+  the emulator) the usual `[partial]` is used.
 - The text below the board and the page refreshes are unchanged (REAGL).
 - Anything new drawn on the board must stay within the four levels.
 

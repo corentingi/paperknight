@@ -47,3 +47,12 @@ discards. Elsewhere than on Kindles, the usual `[partial]` is used.
   page flash clears DU4's ghosting.
 - Kindles whose waveform file lacks DU4 (other models) would need a check
   or a fallback; revisit if the plugin targets them.
+
+## Amendment (2026-12-21, issue #3)
+On a Kindle Scribe 2024 (MTK driver) the DU4 board left pieces' ghosts and
+missing pieces after moves. DU4 is now sent only on REAGL Kindles with the
+PW2's driver (`PkRefresh.du4Available`: not Zelda, Rex or MTK, which covers
+the Oasis 2/3, the PW4 and later, the Scribes); the others get the usual
+`[partial]` (REAGL) for the board, like the emulator. The board keeps its
+four levels everywhere. A newer driver can be added back once DU4 is
+confirmed on it.

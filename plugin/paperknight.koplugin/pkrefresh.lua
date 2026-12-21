@@ -64,11 +64,15 @@ function PkRefresh.quantize4(bb, rect)
     return true
 end
 
---- Whether DU4 can be sent: an mxcfb Kindle (the PW2's driver).
-function PkRefresh.du4Available()
-    local Device = require("device")
-    local screen = Device.screen
-    return Device:isKindle() and screen.mech_refresh ~= nil
+--- Whether DU4 can be sent: a REAGL Kindle on the PW2's driver (confirmed on
+-- the PW2; the PW3, Voyage and Oasis share it). Not the newer drivers (Zelda, Rex, MTK:
+-- the Oasis 2/3, later Paperwhites, the Scribes), where it left pieces
+-- half drawn on a Scribe (issue #3): they get KOReader's own refreshes.
+-- `device`: KOReader's Device by default (a stub in tests).
+function PkRefresh.du4Available(device)
+    device = device or require("device")
+    return device:isKindle() and device.screen ~= nil and device.screen.mech_refresh ~= nil
+        and device:isREAGL() and not device:isZelda() and not device:isRex() and not device:isMTK()
 end
 
 --- For a setDirty function, after painting: refreshes `region` of the board
