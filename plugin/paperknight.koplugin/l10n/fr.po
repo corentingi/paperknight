@@ -552,10 +552,6 @@ msgstr "Commencer"
 msgid "Take back"
 msgstr "Reprendre le coup"
 
-#: pkplayview.lua:279
-msgid "You %1 · %2 %3"
-msgstr "Vous %1 · %2 %3"
-
 #: pkplayview.lua:282
 msgid "You (%1) · %2"
 msgstr "Vous (%1) · %2"

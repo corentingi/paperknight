@@ -14,8 +14,12 @@ local Font = require("ui/font")
 local FrameContainer = require("ui/widget/container/framecontainer")
 local Geometry = require("ui/geometry")
 local GestureRange = require("ui/gesturerange")
+local ImageWidget = require("ui/widget/imagewidget")
+local LeftContainer = require("ui/widget/container/leftcontainer")
+local RightContainer = require("ui/widget/container/rightcontainer")
 local TextWidget = require("ui/widget/textwidget")
 local VerticalGroup = require("ui/widget/verticalgroup")
+local VerticalSpan = require("ui/widget/verticalspan")
 local Blitbuffer = require("ffi/blitbuffer")
 local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
@@ -105,18 +109,24 @@ function PkPlayView:init()
 end
 
 --- The board as large as the screen allows, the panel three lines below
--- it. In zen mode, the whole screen with a line above and below. The list
--- follows the choice, never in zen mode.
+-- it; with a clock, a clock line above and below the board. In zen mode,
+-- the whole screen with a line above and below (and a clock line). The
+-- list follows the choice, never in zen mode.
 function PkPlayView:_layout()
     self.list_shown = self.list_pref and not self.zen
     local pad = Size.padding.default
+    -- a clock line: the height of its text
+    local probe = TextWidget:new{ text = "0:00", face = Font:getFace("cfont", 18) }
+    self.clock_h = probe:getSize().h + Screen:scaleBySize(4)
+    probe:free()
+    local clocks_h = self.timer and 2 * self.clock_h or 0
     if self.zen then
-        local line_h = Screen:scaleBySize(36) -- the clocks, the result
-        self.board_size = math.min(self.dimen.w, self.dimen.h - 2 * line_h - 4 * pad)
+        local line_h = Screen:scaleBySize(36) -- the result
+        self.board_size = math.min(self.dimen.w, self.dimen.h - 2 * line_h - clocks_h - 4 * pad)
         self.text_h = math.floor((self.dimen.h - self.board_size) / 2) - pad
         return
     end
-    local free_h = self.dimen.h - self.title_bar:getHeight() - self.buttons:getSize().h
+    local free_h = self.dimen.h - self.title_bar:getHeight() - self.buttons:getSize().h - clocks_h
     local panel_min = Screen:scaleBySize(80)
     self.board_size = math.min(self.dimen.w, free_h - panel_min - 3 * pad)
     self.text_h = free_h - self.board_size - 3 * pad
@@ -146,6 +156,7 @@ function PkPlayView:startGame(play, times)
     end
     self.face_to_face = not play:vsEngine() and play.settings.face
     local flipped = play:vsEngine() and play.user_side == "b"
+    self:_layout() -- (a clock takes two lines)
     self:_build(flipped)
     if play:vsEngine() then self:_prepareEngine(true) end
     self:refresh(true)
@@ -157,32 +168,120 @@ end
 -- board starts empty, a kept one has the last game's; the page refresh
 -- that follows shows it).
 function PkPlayView:_build(flipped)
+    -- (_buildScreen keeps a board of another size: zen mode, a clock)
+    if self.board and self._board_for ~= self.board_size then
+        self.board:free()
+        self.board = nil
+    end
+    self._board_for = self.board_size
     self:_buildScreen(flipped)
     if self.zen then self:_buildZen() end
+    self:_addClocks()
     self.board.game = self.game
     self.board:updateBoard(true)
+end
+
+-- With a clock: a line above and below the board, each player's time on
+-- their side, both at Black's right (as a clock beside a real board): the
+-- left edge, the right one when the board is flipped. The running clock
+-- in bold; face to face, the clock at the top upside down.
+function PkPlayView:_addClocks()
+    self.clock_rows = nil
+    if not self.timer then return end
+    local top = self.board.flipped and "w" or "b"
+    local bottom = top == "w" and "b" or "w"
+    local rows = { [top] = self:_clockRow(), [bottom] = self:_clockRow() }
+    self.clock_rows = rows
+    -- the board's container: the one around the board in the layout
+    for i, w in ipairs(self.vgroup) do
+        if w[1] == self.board or (w[1] and w[1][1] == self.board) then
+            table.insert(self.vgroup, i + 1, rows[bottom])
+            table.insert(self.vgroup, i, rows[top])
+            break
+        end
+    end
+    self.vgroup:resetLayout()
+    self:_updateClocks(true)
+end
+
+-- A clock line keeps where it was painted: its own refresh region.
+local ClockRow = CenterContainer:extend{}
+function ClockRow:paintTo(bb, x, y)
+    self.dimen.x, self.dimen.y, self.painted = x, y, true
+    CenterContainer.paintTo(self, bb, x, y)
+end
+
+-- An empty clock line, as wide as the screen, its text at the board's edge.
+function PkPlayView:_clockRow()
+    local Edge = self.board.flipped and RightContainer or LeftContainer
+    return ClockRow:new{
+        edge = self.board.flipped and "right" or "left", -- (tests)
+        dimen = Geometry:new{ w = self.dimen.w, h = self.clock_h },
+        Edge:new{
+            -- (a margin from the screen's edge when the board fills the width)
+            dimen = Geometry:new{
+                w = math.min(self.board:getSize().w, self.dimen.w - 2 * Size.padding.large),
+                h = self.clock_h,
+            },
+            TextWidget:new{ text = "", face = Font:getFace("cfont", 18) },
+        },
+    }
+end
+
+-- The widget for `color`'s time: bold when running, upside down at the top
+-- face to face.
+function PkPlayView:_clockWidget(color)
+    local timer = self.timer
+    local text = PkSide.mark(color) .. " " .. PkPlayView.clockText(timer:getRemainingTime(color))
+    local drawn_bold = timer.running and timer.currentPlayer == color
+    local tw = TextWidget:new{ text = text, face = Font:getFace("cfont", 18), bold = drawn_bold }
+    local top = self.board.flipped and "w" or "b"
+    if not (self.face_to_face and color == top) then return tw, text, drawn_bold end
+    local size = tw:getSize()
+    local bb = Blitbuffer.new(size.w, size.h, Blitbuffer.TYPE_BB8)
+    bb:fill(Blitbuffer.COLOR_WHITE)
+    tw:paintTo(bb, 0, 0)
+    tw:free()
+    return ImageWidget:new{ image = bb, image_disposable = true, rotation_angle = 180 }, text, drawn_bold
+end
+
+--- Shows the clocks' times (`all`: both, else those that changed), each
+-- line refreshed on its own.
+function PkPlayView:_updateClocks(all)
+    local rows, timer = self.clock_rows, self.timer
+    if not (rows and timer) then return end
+    for color, row in pairs(rows) do
+        local bold = timer.running and timer.currentPlayer == color
+        local key = PkPlayView.clockText(timer:getRemainingTime(color)) .. (bold and "*" or "") .. PkSide.mark(color)
+        if all or row.key ~= key then
+            local widget, text, drawn_bold = self:_clockWidget(color)
+            local edge = row[1]
+            if edge[1] then edge[1]:free() end
+            edge[1] = widget
+            row.key, row.text, row.bold = key, text, drawn_bold
+            if not all and row.painted then
+                UIManager:setDirty(self, PkRefresh.STEP, row.dimen)
+            end
+        end
+    end
 end
 
 -- Zen mode: the board of _buildScreen, centred, between the clock line and
 -- the panel (the result), without title bar or buttons.
 function PkPlayView:_buildZen()
     local pad = Size.padding.default
-    local band_h = math.floor((self.dimen.h - self.board:getSize().h) / 2)
-    self.zen_clock = TextWidget:new{ text = self:_zenClock(), face = Font:getFace("cfont", 18) }
-    self.zen_top = CenterContainer:new{
-        dimen = Geometry:new{ w = self.dimen.w, h = band_h },
-        self.zen_clock,
-    }
+    local clock_h = self.timer and self.clock_h or 0
+    local band_h = math.floor((self.dimen.h - self.board:getSize().h) / 2) - clock_h
     self.vgroup = VerticalGroup:new{
         align = "center",
-        self.zen_top,
+        VerticalSpan:new{ width = band_h },
         CenterContainer:new{
             dimen = Geometry:new{ w = self.dimen.w, h = self.board:getSize().h },
             self.board,
         },
         self.text,
     }
-    self.text_h = self.dimen.h - band_h - self.board:getSize().h - pad
+    self.text_h = self.dimen.h - band_h - self.board:getSize().h - 2 * clock_h - pad
     self[1] = FrameContainer:new{
         background = Blitbuffer.COLOR_WHITE,
         bordersize = 0,
@@ -191,14 +290,6 @@ function PkPlayView:_buildZen()
         height = self.dimen.h,
         self.vgroup,
     }
-end
-
--- "○ 4:58 · ● 5:00" in zen mode with a clock, else nothing.
-function PkPlayView:_zenClock()
-    local timer = self.timer
-    if not timer then return "" end
-    return T("%1 %2 · %3 %4", PkSide.mark("w"), PkPlayView.clockText(timer:getRemainingTime("w")),
-        PkSide.mark("b"), PkPlayView.clockText(timer:getRemainingTime("b")))
 end
 
 -- Zen mode: a short rounded bar near the top and bottom edges (as a
@@ -352,42 +443,26 @@ function PkPlayView:_onClockTick()
         self:_gameOver()
         return
     end
-    self:_setSubtitle()
+    self:_updateClocks()
 end
 
 ---------------------------------------------------------------------------
 -- Display
 
--- "You (○ White) · Stockfish 1500", "Face to face"; with a clock, the times
--- ("You 4:58 · Stockfish 5:00", "○ 4:58 · ● 5:00").
+-- "You (○ White) · Stockfish 1500", "Two players, face to face" (the
+-- clocks are beside the board).
 function PkPlayView:_subtitle()
-    local play, timer = self.play, self.timer
+    local play = self.play
     if play:vsEngine() then
         local engine = T(_("Stockfish %1"), PkPlay.levelName(play.settings.level))
-        if timer then
-            local you, sf = play.user_side, play.engine_side
-            return T(_("You %1 · %2 %3"), clockText(timer:getRemainingTime(you)), engine,
-                clockText(timer:getRemainingTime(sf)))
-        end
         return T(_("You (%1) · %2"), PkSide.name(play.user_side), engine)
-    end
-    if timer then
-        return T("%1 %2 · %3 %4", PkSide.mark("w"), clockText(timer:getRemainingTime("w")),
-            PkSide.mark("b"), clockText(timer:getRemainingTime("b")))
     end
     return play.settings.face and _("Two players, face to face") or _("Two players")
 end
 
 function PkPlayView:_setSubtitle()
-    if self.zen then
-        local text = self:_zenClock()
-        if self.zen_clock and text ~= self.zen_clock.text then
-            self.zen_clock:setText(text)
-            UIManager:setDirty(self, PkRefresh.STEP, self.zen_top.dimen)
-        end
-        return
-    end
-    PkRefresh.setSubTitle(self, self:_subtitle())
+    if not self.zen then PkRefresh.setSubTitle(self, self:_subtitle()) end
+    self:_updateClocks()
 end
 
 local LINE_PLIES = 12 -- the last moves in the panel
@@ -615,10 +690,7 @@ function PkPlayView:toggleZen()
     self.zen = not self.zen
     PkProgress.writeSetting("play.zen", self.zen and "1" or "0")
     self:_layout()
-    local flipped = self.board.flipped
-    self.board:free()
-    self.board = nil -- (_buildScreen keeps a board of another size)
-    self:_build(flipped)
+    self:_build(self.board.flipped)
     self:refresh(true)
 end
 

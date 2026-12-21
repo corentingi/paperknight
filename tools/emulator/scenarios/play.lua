@@ -120,18 +120,33 @@ return function(h)
     h.check(sq("e8").icon_rotation_angle == 180 and (sq("e1").icon_rotation_angle or 0) == 0,
         "the black king upside down, the white one upright")
     -- flipped: White across the Kindle now, their pieces turned
+    -- the clocks beside the board, at Black's right: Black's above, White's
+    -- below, on the left edge; face to face, Black's upside down
+    local function clock(c) return view.clock_rows and view.clock_rows[c] end
+    local function upside(c) return (clock(c)[1][1].rotation_angle or 0) == 180 end
+    local bd = view.board.dimen
+    h.check(clock("w") and clock("w").text:find("5:00", 1, true) and clock("b").text:find("5:00", 1, true),
+        "the clocks: " .. (clock("w") and clock("w").text or "none"))
+    h.check(clock("b").dimen.y < bd.y and clock("w").dimen.y >= bd.y + bd.h, ("Black's clock above the board, White's below: b %s w %s board %s+%s"):format(tostring(clock("b").dimen.y), tostring(clock("w").dimen.y), bd.y, bd.h))
+    h.check(clock("b").edge == "left" and clock("w").edge == "left", "both on the left edge, Black's right")
+    h.check(upside("b") and not upside("w"), "face to face: Black's clock upside down")
+    h.check(not view.title_bar.subtitle_widget.text:find("5:00", 1, true), "no times in the subtitle: "
+        .. view.title_bar.subtitle_widget.text)
     view:flip()
     h.settle()
     h.check(sq("e1").icon_rotation_angle == 180 and (sq("e8").icon_rotation_angle or 0) == 0,
         "flipped: the white king upside down, the black one upright")
+    bd = view.board.dimen
+    h.check(clock("w").dimen.y < bd.y and clock("b").edge == "right" and upside("w") and not upside("b"),
+        "flipped: White's clock above and upside down, both on the right edge (Black's right)")
     view:flip()
     h.settle()
     h.check(sq("e8").icon_rotation_angle == 180, "flipped back")
-    h.check(view.title_bar.subtitle_widget.text:find("5:00 · ", 1, true), "clocks: " .. view.title_bar.subtitle_widget.text)
     h.check(panel():find("The clock starts with the next move.", 1, true), "clock waits: " .. panel())
     h.shot("play-face-to-face")
     move("f2", "f3")
     h.check(view.timer.running and view.timer.currentPlayer == "b", "Black's clock runs")
+    h.check(clock("b").bold and not clock("w").bold, "the running clock in bold")
     h.check(sq("f3").icon_rotation_angle == 0 or sq("f3").icon_rotation_angle == nil, "a moved white pawn upright")
     move("e7", "e5")
     h.check(sq("e5").icon_rotation_angle == 180, "a moved black pawn stays upside down")
@@ -189,7 +204,8 @@ return function(h)
     view:startGame(require("pkplay").new(view:settings(), { engine = view.has_engine }))
     h.settle()
     h.check(panel() == "", "zen: nothing under the board during a game: " .. panel())
-    h.check(view.zen_clock.text:find("5:00 · ", 1, true), "zen: the clocks above: " .. view.zen_clock.text)
+    h.check(view.clock_rows and view.clock_rows.b.text:find("5:00", 1, true)
+        and view.clock_rows.b.dimen.y < view.board.dimen.y, "zen: the clocks beside the board")
     move("e2", "e4")
     h.check(history() == "e4" and panel() == "", "zen: a move on the board, still nothing: " .. panel())
     h.shot("play-zen")
