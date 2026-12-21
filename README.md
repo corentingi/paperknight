@@ -61,10 +61,10 @@ The zip includes the puzzle pack and Stockfish for ARMv7 e-readers
 
 **From a terminal** on the e-reader (kterm or SSH):
 
-    curl -fkL https://github.com/corentingi/paperknight/releases/latest/download/install.sh | sh
+    curl -fkL https://corentingi.github.io/paperknight/install.sh | sh
 
-`-k` skips the certificate check so it works on any device. If your `curl`
-can check it, on a Kindle:
+It runs the latest release's installer. `-k` skips the certificate check so
+it works on any device. If your `curl` can check it, on a Kindle:
 
     curl -fL --cacert /mnt/us/koreader/data/ca-bundle.crt https://github.com/corentingi/paperknight/releases/latest/download/install.sh | sh
 

@@ -78,6 +78,12 @@ Options: `--yes` (the default answers; also when there is no terminal),
 `curl -fkL …/install.sh | sh -s -- --yes`. Questions are read from
 `/dev/tty`, since the script itself is on stdin.
 
+The short address in the README,
+`https://corentingi.github.io/paperknight/install.sh`, is `site/install.sh`
+on GitHub Pages. It downloads the `latest/download` installer above and runs
+it with the same options. It never changes, so nothing is published for it
+at release time; `tools/dist/test-install.sh` tests it.
+
 ## The in-app update
 
 *Settings… → Check for updates…* (`pkupdate.lua`, ADR-0019) turns Wi-Fi on,

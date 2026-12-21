@@ -279,6 +279,16 @@ run "$K" r3 -y || no "installer exit status"
 check "plugin updated" has "$K/$P/version.txt" v3
 check "pack not downloaded again" bash -c "! grep -q 'Downloading paperknight-puzzles' '$T/out.log'"
 
+# --- the short address (site/install.sh): runs the release's installer ------
+mkdir -p "$T/boot"
+printf '#!/bin/sh\necho "installer args: $*"\nexit 3\n' > "$T/boot/install.sh"
+out="$(PK_INSTALL_URL="file://$T/boot/install.sh" "$SH" -s -- --yes --parts=plugin < site/install.sh 2>&1)" && code=0 || code=$?
+check "short address: the options passed on" test "$out" = "installer args: --yes --parts=plugin"
+check "short address: the installer's exit status" test "$code" = 3
+out="$(PK_INSTALL_URL="file://$T/boot/missing.sh" "$SH" -s < site/install.sh 2>&1)" && code=0 || code=$?
+check "short address: a failed download fails" test "$code" = 1
+check "short address: and says so" has <(echo "$out") "Could not download"
+
 if [ "$FAILS" -gt 0 ]; then
     echo "test-install: $FAILS failed (last installer output: $T/out.log)" >&2
     exit 1

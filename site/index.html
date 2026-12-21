@@ -55,7 +55,7 @@
     <p>Download <code>paperknight-&lt;version&gt;-usb.zip</code> from the <a href="https://github.com/corentingi/paperknight/releases/latest">latest release</a> and unzip it. Connect the e-reader and copy <strong>what is inside</strong> the zip's <code>koreader</code> folder (<code>plugins</code>, <code>fonts</code>, <code>paperknight</code>) into the device's KOReader folder: <code>koreader</code> on a Kindle, <code>.adds/koreader</code> on a Kobo, <code>applications/koreader</code> on a PocketBook. Don't replace the folder itself: on a Mac, Finder would delete KOReader's files. Restart KOReader. <strong>Paperknight</strong> is in the Tools menu. The zip includes the puzzles and <strong>Stockfish</strong> for ARMv7 e-readers.</p>
     <h3>In a terminal</h3>
     <p>On the e-reader, in kterm or SSH:</p>
-    <pre><code>curl -fkL https://github.com/corentingi/paperknight/releases/latest/download/install.sh | sh</code></pre>
+    <pre><code>curl -fkL https://corentingi.github.io/paperknight/install.sh | sh</code></pre>
     <p>The installer checks every download and keeps your studies and repertoires.</p>
     <h3>Updates</h3>
     <p>In Paperknight, <em>Settings… → Check for updates…</em>, with Wi-Fi on. It downloads only what changed and checks every archive against its checksum. The terminal command uses <code>curl -k</code>, which skips the certificate check, so that it works on any device.</p>
