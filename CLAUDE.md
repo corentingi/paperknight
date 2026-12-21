@@ -86,12 +86,13 @@ committed; read it too when present).
   spec; never edit a step that was released.
 
 ## E-ink refreshes (pkrefresh.lua, docs/eink-refresh.md)
-- PW2 is a REAGL Kindle: `partial`/`[partial]` = REAGL (no flash), `ui` =
+- The test device is a Kindle Paperwhite 3 (7th gen., not a PW2: same
+  driver family), a REAGL Kindle: `partial`/`[partial]` = REAGL (no flash), `ui` =
   GC16_FAST (flickers changed pixels), `fast` = DU (black and white, crushes
   greys). Night: partial becomes GL16_INV.
 - The board is drawn in the four DU4 greys only (0x00, 0x55, 0xAA, 0xFF)
   and its squares are refreshed with DU4 partial updates
-  (`PkRefresh.boardRegion`, ADR-0018): confirmed on the PW2, keep it. No
+  (`PkRefresh.boardRegion`, ADR-0018): confirmed on the PW3, keep it. No
   grey tints on the board: marks are black/white shapes (last move: corner
   triangles) or the 0x55/0xAA greys. A DU4 partial update drives only the
   changed pixels, so the board's single batched region may be large.
@@ -109,7 +110,7 @@ committed; read it too when present).
   visibly on grey squares. Keep regions tight: the board's changed squares
   in one rectangle (`Board.square_refresh`, each REAGL refresh waits for the
   previous one), the text below as its own refresh (`PkRefresh.below`/
-  `step`); never one region over both (seen on the PW2).
+  `step`); never one region over both (seen on the PW3).
 - A button enabled/disabled outside the region a step refreshes stays
   as it was on the e-ink: `PkRefresh.enable` refreshes it on a change (the
   analysis bar under the full-height move list).

@@ -6,7 +6,7 @@ body:
     id: device
     attributes:
       label: E-reader
-      description: The model, e.g. Kindle Paperwhite 2, Kobo Clara HD.
+      description: The model, e.g. Kindle Paperwhite 3, Kobo Clara HD.
     validations:
       required: true
   - type: input

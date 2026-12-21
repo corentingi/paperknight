@@ -1,7 +1,7 @@
 -- E-ink refreshes for the board screens (study, drill, puzzles); see
 -- docs/eink-refresh.md for how the Kindle and KOReader refresh the screen.
 --  * A step (a move, a selection, the status line) is a "[partial]" refresh:
---    on the PW2 the same non-flashing waveform as KOReader's page turns
+--    on the PW3 the same non-flashing waveform as KOReader's page turns
 --    ("partial" is REAGL there, GL16_INV in night mode), but KOReader does
 --    not count it towards its periodic flash, which would otherwise flash
 --    the board region every few moves (a counted regional "partial" becomes
@@ -64,8 +64,8 @@ function PkRefresh.quantize4(bb, rect)
     return true
 end
 
---- Whether DU4 can be sent: a REAGL Kindle on the PW2's driver (confirmed on
--- the PW2; the PW3, Voyage and Oasis share it). Not the newer drivers (Zelda, Rex, MTK:
+--- Whether DU4 can be sent: a REAGL Kindle on the PW2/PW3 driver (confirmed
+-- on the PW3; the PW2, Voyage and Oasis share it). Not the newer drivers (Zelda, Rex, MTK:
 -- the Oasis 2/3, later Paperwhites, the Scribes), where it left pieces
 -- half drawn on a Scribe (issue #3): they get KOReader's own refreshes.
 -- `device`: KOReader's Device by default (a stub in tests).

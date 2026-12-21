@@ -457,7 +457,7 @@ function PkAnalysis:_startEngine()
     self.engine = engine
     engine:on("uciok", function()
         -- memory once the engine has loaded its network (a freeze was seen
-        -- on the PW2, memory suspected)
+        -- on the PW3, memory suspected)
         logger.info("Paperknight: engine ready, memory:", require("pkutils").memoryLine(engine.pid, "engine"))
         self.engine_ready = true
         self:_analyse()

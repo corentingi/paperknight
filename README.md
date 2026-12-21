@@ -6,11 +6,10 @@ a chess trainer: rated tactics puzzles, Lichess studies, your own opening
 repertoire with spaced repetition, an analysis board and Stockfish, all on
 the e-ink screen and without a network connection.
 
-It is designed for the **Kindle Paperwhite 2** and its 6" e-ink screen: the
+It is designed for the **Kindle Paperwhite 3** and its 6" e-ink screen: the
 board is drawn and refreshed so that moves don't flash. It should run on any
 e-reader with KOReader (other Kindles, Kobo, PocketBook). It is tested on
-the Paperwhite 2, and users report it works on a Kindle Paperwhite 3 and a
-Kindle Scribe 2024: see the [devices](docs/devices.md). If you try it on
+the Paperwhite 3, and users report it works on a Kindle Scribe 2024: see the [devices](docs/devices.md). If you try it on
 another one,
 [say how it went](https://github.com/corentingi/paperknight/issues/new/choose).
 
@@ -61,7 +60,7 @@ how it runs on your e-reader: *Settings… → Report a problem…*, or
 ## Install
 
 You need an e-reader with [KOReader](https://koreader.rocks) installed (a
-jailbroken Kindle, a Kobo, a PocketBook…; tested on a Kindle Paperwhite 2
+jailbroken Kindle, a Kobo, a PocketBook…; tested on a Kindle Paperwhite 3
 with KOReader 2026.07). KOReader's folder is `koreader` at the root of a
 Kindle, `.adds/koreader` on a Kobo, `applications/koreader` on a PocketBook.
 
@@ -78,7 +77,7 @@ Kindle, `.adds/koreader` on a Kobo, `applications/koreader` on a PocketBook.
 
 The zip holds everything: the plugin, the puzzle pack, an emoji font and
 **Stockfish**, the engine behind the analysis board and *Play* against the
-engine (Stockfish 18 built for the Paperwhite 2's ARMv7 processor, about
+engine (Stockfish 18 built for the Paperwhite 3's ARMv7 processor, about
 3 MB, [details](docs/stockfish.md); it should run on most ARMv7 e-readers,
 and the installer checks that it starts).
 

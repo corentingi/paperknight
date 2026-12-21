@@ -47,7 +47,7 @@ return {
         PkRefresh.du4Available, PkRefresh.screen = available, nil
         bb:free()
     end },
-    { "du4Available: only REAGL Kindles on the PW2's driver (not Zelda, Rex, MTK: issue #3)", function(t)
+    { "du4Available: only REAGL Kindles on the PW2/PW3 driver (not Zelda, Rex, MTK: issue #3)", function(t)
         local function device(kindle, flags)
             flags = flags or {}
             local d = { screen = { mech_refresh = function() end } }
@@ -58,7 +58,7 @@ return {
             end
             return d
         end
-        t.eq(PkRefresh.du4Available(device(true, { isREAGL = true })), true, "PW2")
+        t.eq(PkRefresh.du4Available(device(true, { isREAGL = true })), true, "PW3")
         t.eq(PkRefresh.du4Available(device(true, { isREAGL = true, isMTK = true })), false, "Scribe (MTK)")
         t.eq(PkRefresh.du4Available(device(true, { isREAGL = true, isZelda = true })), false, "Oasis 2 (Zelda)")
         t.eq(PkRefresh.du4Available(device(true, { isREAGL = true, isRex = true })), false, "PW4 (Rex)")

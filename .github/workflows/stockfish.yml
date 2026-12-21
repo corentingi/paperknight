@@ -1,5 +1,6 @@
 # Builds Stockfish for the devices (docs/stockfish.md), one job per platform
-# (only the Kindle Paperwhite 2 so far), checks each binary under qemu, and
+# (only the Kindle Paperwhite 3 so far, `pw2`: named before we knew the
+# device was a PW3; the same processor and kernel as the PW2), checks each binary under qemu, and
 # on a stockfish-* tag (e.g. stockfish-sf_18) publishes them as a release of
 # their own (not marked latest: the plugin's releases are). Run by hand, it
 # builds them as an artifact (a dry run).

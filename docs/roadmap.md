@@ -15,7 +15,7 @@
 - [x] Theme filter (e.g. only forks, mates in 2)
 - [x] Square cells, thin grey board frame
 - [x] Board coordinates (a–h / 1–8)
-- [x] Test on a real Kindle Paperwhite 2 (the e-ink refresh choices were
+- [x] Test on a real Kindle Paperwhite 3 (the e-ink refresh choices were
       checked there: docs/eink-refresh.md, ADR-0018)
 
 ## Milestone 2b — Studies (Lichess-style)

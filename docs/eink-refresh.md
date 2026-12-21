@@ -11,7 +11,7 @@ What the panel actually looks like can only be judged on the device.
 
 An e-ink pixel is a cell of black and white particles moved by voltage
 pulses. Changing a pixel means playing a **waveform**: a sequence of pulses
-that depends on the start and target grey level (16 levels on the PW2, steps
+that depends on the start and target grey level (16 levels on the PW3, steps
 of `0x11`). The screen keeps the image without power; it only changes when
 the software asks the controller (the EPDC) to update a **region**.
 
@@ -30,12 +30,13 @@ the software asks the controller (the EPDC) to update a **region**.
 Ghosting builds up over many non-flashing updates, so readers flash once in a
 while to clean the screen.
 
-## 2. The Kindle Paperwhite 2 driver
+## 2. The Kindle Paperwhite 3 driver
 
-The PW2 uses Amazon's `mxcfb` driver. KOReader sends `MXCFB_SEND_UPDATE`
+The PW3 (the test device; the PW2 has the same driver) uses Amazon's
+`mxcfb` driver. KOReader sends `MXCFB_SEND_UPDATE`
 requests: region, waveform, update mode, and a **marker** to wait on.
 
-The PW2 inherits `isREAGL = yes` from KOReader's Kindle base class, so it
+The PW3 inherits `isREAGL = yes` from KOReader's Kindle base class, so it
 gets the REAGL set:
 
 | KOReader mode | Day waveform | Night waveform | Visible flash |
@@ -81,7 +82,7 @@ chapter changes).
    **full refresh rate** (Settings > Screen > E-ink, default 6, "never"
    possible), is promoted: to `full` when it has no region (a book page), to
    `flashui` over its region otherwise. `[partial]` is **not counted**; on
-   the PW2 it is the same REAGL waveform (the "no merge" hint is not
+   the PW3 it is the same REAGL waveform (the "no merge" hint is not
    implemented by the Kindle driver).
 5. The *Avoid flashing* setting downgrades `flashui` to `ui`, `flashpartial`
    to `partial`, and a regional `partial` to `ui` (not `[partial]`).
@@ -139,7 +140,7 @@ Rules, implemented in `pkrefresh.lua`, `pkbutton.lua` and the views:
    refresh (`PkRefresh.step` from the status line, `PkRefresh.below` under
    the board). They are **never joined**: REAGL is sent as a full update and
    redraws every pixel of its region, which shows on the grey squares. Tried
-   on the PW2: one rectangle from a move's squares down to the status line
+   on the PW3: one rectangle from a move's squares down to the status line
    visibly redrew everything below the highest changed square.
 5. **No `ui` or `fast` on grey content.** GC16_FAST flickers and DU crushes
    the grey squares. The title bar's subtitle is set without TitleBar's own
@@ -172,14 +173,15 @@ button, as a press confirmation), and menus and dialogs.
   page flashes; *Flash buttons and menu items* off removes the remaining
   button highlights everywhere in KOReader.
 
-## 7. Why a grey square flickers and text does not (PW2 specifics)
+## 7. Why a grey square flickers and text does not (PW3 specifics)
 
 Researched 2026-10-17, completing sections 1-2.
 
-**The PW2's hardware.** The PW2 (2013) was the first e-reader with an
-**E Ink Carta** panel, sold as tuned for reading with E Ink's **Regal**
-waveforms (fewer full refreshes between pages). It is a "Wario" board, an
-i.MX6 (Cortex-A9) with its EPD controller, driven by Amazon's `mxcfb`
+**The PW3's hardware.** The PW3 (2015, 7th generation) has a 300 ppi
+**E Ink Carta** panel, tuned like the PW2's (2013, the first Carta
+e-reader) for reading with E Ink's **Regal** waveforms (fewer full
+refreshes between pages). Like the PW2 it is a "Wario" board, an i.MX6
+(Cortex-A9) with its EPD controller, driven by Amazon's `mxcfb`
 driver (KOReader: `frontend/device/kindle/device.lua`). Its waveform
 numbers (`ffi/mxcfb_kindle_h.lua`): DU 1, GC16 2, GC16_FAST 3, A2 4,
 GL16 5, GL16_FAST 6, DU4 7, REAGL 8, REAGLD 9, GL4 10, GL16_INV 11.
@@ -200,7 +202,7 @@ GL16 5, GL16_FAST 6, DU4 7, REAGL 8, REAGLD 9, GL4 10, GL16_INV 11.
 - **Update mode**: a *partial* update drives only the pixels whose value
   changed; a *full* one drives every pixel of the region with the waveform.
 
-**So, on the PW2, with Paperknight's `[partial]` (REAGL, full update):**
+**So, on the PW3, with Paperknight's `[partial]` (REAGL, full update):**
 
 | Pixel in the refreshed rectangle | What REAGL does | Seen |
 |---|---|---|
@@ -226,13 +228,13 @@ between, and a long move (a1 to h8) redraws the dark squares it spans.
 2. *DU4, partial*: no flash at all and fast, if the board's greys are
    exactly 0x55/0xAA (today 0xDD and 0xAA by day): pieces' anti-aliasing
    would be quantized to four levels, and fast waveforms ghost more (the
-   page flashes clear it). Whether the PW2's waveform file has DU4 is not
+   page flashes clear it). Whether the PW3's waveform file has DU4 is not
    known: FBInk lists it as "on some Kindles, depending on the model".
 3. *Smaller REAGL regions*: one per changed square, so no unchanged square
    is inside; each REAGL update waits for the previous one, so a move
    (2 to 4 squares) takes longer.
 
-KOReader's refresh modes do not offer GL16-partial or DU4 on the PW2; a
+KOReader's refresh modes do not offer GL16-partial or DU4 on the PW3; a
 plugin would call the framebuffer itself (`Screen:mech_refresh(false,
 waveform, x, y, w, h)`) after painting.
 
@@ -243,7 +245,7 @@ KOReader `ffi/framebuffer_mxcfb.lua`, `ffi/mxcfb_kindle_h.lua`.
 
 ### Adopted: DU4 board (ADR-0018)
 
-Lever 2 above, tried on branch `exp/du4-board` and confirmed on the PW2
+Lever 2 above, tried on branch `exp/du4-board` and confirmed on the PW3
 (2026-10-17): moves no longer redraw the board.
 
 - The board uses the four DU4 levels only. Day: light squares 0xFF, dark
@@ -257,7 +259,7 @@ Lever 2 above, tried on branch `exp/du4-board` and confirmed on the PW2
   framebuffer (the pieces' anti-aliased edges), then sent with
   `Screen:mech_refresh(false, DU4, ...)`, a partial update; UIManager gets a
   1-pixel refresh it discards, so it adds none of its own. Only on REAGL
-  Kindles with the PW2's driver (PW2, PW3, Voyage, Oasis:
+  Kindles with the PW2/PW3 driver (PW2, PW3, Voyage, Oasis:
   `PkRefresh.du4Available`): on a Kindle Scribe (MTK driver) DU4 left
   pieces half drawn (issue #3). Elsewhere (newer Kindles, other devices,
   the emulator) the usual `[partial]` is used.

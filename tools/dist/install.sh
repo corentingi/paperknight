@@ -128,7 +128,7 @@ platform() {
         return
     fi
     case "$(uname -m)" in
-        armv7*) echo pw2 ;; # Stockfish for the PW2's Cortex-A9 (NEON, static: most ARMv7 e-readers)
+        armv7*) echo pw2 ;; # Stockfish for the PW2/PW3's Cortex-A9 (NEON, static: most ARMv7 e-readers)
     esac
 }
 

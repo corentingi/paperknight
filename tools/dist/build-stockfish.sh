@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the Kindle Stockfish (docs/stockfish.md): a static ARMv7 + NEON
-# binary against musl (the PW2's kernel 3.0 is too old for a static glibc
+# binary against musl (the PW3's kernel 3.0 is too old for a static glibc
 # binary), with Zig's cross compiler. Output in build/dist/stockfish/:
 # stockfish-<platform> (checked under qemu by CI), stockfish-<platform>.gz
 # (what install.sh downloads), the source tarball and the patch (GPL).
@@ -8,14 +8,15 @@
 # for sf_18, the small network only (~4 MB binary, tens of MB of RAM instead
 # of ~130 MB, ADR-0016).
 # Usage: tools/dist/build-stockfish.sh [sf_tag]   (default sf_18)
-# SF_PLATFORM: the device built for (default pw2, the only one so far).
+# SF_PLATFORM: the device built for (default pw2, the only one so far: the
+# Kindle Paperwhite 3, named pw2 by mistake, the same chip as the PW2).
 set -eu
 TAG="${1:-sf_18}"
 ZIG_VERSION="0.17.0"
 ZIG_SHA256=1cbe9df9f27e6b78d14ccbca43b6703a404ef79ef1c463de901d7f088d4e2026
 PLATFORM="${SF_PLATFORM:-pw2}"
 case "$PLATFORM" in
-    # Kindle Paperwhite 2: Cortex-A9 with NEON, kernel 3.0 (a static musl
+    # Kindle Paperwhite 2 and 3: Cortex-A9 with NEON, kernel 3.0 (a static musl
     # binary: no system library)
     pw2) SF_ARCH=armv7-neon; ZIG_TARGET=arm-linux-musleabihf; ZIG_CPU=cortex_a9 ;;
     *) echo "unknown platform: $PLATFORM (known: pw2)" >&2; exit 1 ;;

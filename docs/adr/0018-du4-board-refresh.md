@@ -56,3 +56,7 @@ the Oasis 2/3, the PW4 and later, the Scribes); the others get the usual
 `[partial]` (REAGL) for the board, like the emulator. The board keeps its
 four levels everywhere. A newer driver can be added back once DU4 is
 confirmed on it.
+
+Note (2026-12-21): the device called the PW2 in this record is a Kindle
+Paperwhite 3 (7th generation), which has the PW2's driver; the decision
+holds for both.
