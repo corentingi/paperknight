@@ -68,7 +68,7 @@ return function(h)
     h.settle()
     h.check(view.board.flipped, "Black: the board from Black's side")
     local Screen = require("device").screen
-    -- (as large as in puzzles: the height allows 737 of 758 px here)
+    -- (as large as in puzzles: the height limits it a little)
     h.check(not view.movelist and view.board_size >= 0.9 * Screen:getWidth(), "the board nearly as wide as the screen: "
         .. view.board_size .. " of " .. Screen:getWidth())
     h.check(h.waitFor(function() return history() == "e4" end, 5), "Stockfish opened: " .. history())

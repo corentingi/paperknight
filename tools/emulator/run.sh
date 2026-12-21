@@ -27,8 +27,11 @@ install_plugins() {
 # launcher) KOReader honours KO_HOME and XDG_CONFIG_HOME before HOME.
 unset KO_HOME XDG_CONFIG_HOME PK_SCENARIO PK_RESULT
 export HOME="$HOME_DIR"
-export EMULATE_READER_W="${EMULATE_READER_W:-758}"   # Kindle Paperwhite 2
-export EMULATE_READER_H="${EMULATE_READER_H:-1024}"
+# The Kindle Paperwhite 3 (the test device): 1072x1448 at 300 dpi. The dpi
+# matters as much as the size (KOReader scales text and buttons with it).
+export EMULATE_READER_W="${EMULATE_READER_W:-1072}"
+export EMULATE_READER_H="${EMULATE_READER_H:-1448}"
+export EMULATE_READER_DPI="${EMULATE_READER_DPI:-300}"
 
 mode="${1:-}"; shift || true
 install_plugins

@@ -38,7 +38,8 @@ KOReader's SDL frontend runs on a desktop. We run the official Linux release:
   `<plugin>/packs/` and `<KOReader data>/paperknight/{studies,repertoires}/`.
 - Each scenario runs in its own home (`build/emulator-home/<scenario>`), two
   at a time (`PK_JOBS`), each within `PK_TIMEOUT` seconds (default 120).
-- `EMULATE_READER_W=758 EMULATE_READER_H=1024` matches the Paperwhite 2 screen.
+- `EMULATE_READER_W=1072 EMULATE_READER_H=1448 EMULATE_READER_DPI=300`
+  (the default) matches the Kindle Paperwhite 3 screen.
 - `SDL_VIDEODRIVER=offscreen` runs without a display (used by `make e2e`).
 
 See [ADR-0007](adr/0007-headless-koreader-emulator.md).
