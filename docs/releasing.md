@@ -108,7 +108,9 @@ yet) writes them from the commits with [git-cliff](https://git-cliff.org)
 (`cliff.toml`, `pip install git-cliff`): the `feat`, `fix` and `perf`
 commits since the previous `v*` tag, grouped as *New*, *Fixed*, *Faster*,
 each under its area (the scope: `dist` reads *Install and updates*). The
-other types (docs, ci, refactor…) are left out. `release.yml` puts them at
+other types (docs, ci, refactor…) are left out. A released-to-be commit whose
+subject a later one makes wrong is skipped by its sha in `cliff.toml`'s
+`commit_parsers` (history is never rewritten for it). `release.yml` puts them at
 the top of the GitHub release, with a link to the full comparison, and
 `build-dist.sh` bakes them as plain text into `install.sh`
 (`PAPERKNIGHT_NOTES`): the installer prints them before *Go?* when the

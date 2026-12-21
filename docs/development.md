@@ -57,8 +57,8 @@ See [ADR-0007](adr/0007-headless-koreader-emulator.md).
 `play.png` and `games.png` are `build/e2e/puzzle-2-solved.png`,
 `study-badge.png`, `openings-test.png`, `night-board.png`,
 `puzzle-stats.png`, `play-engine.png` and `games-found.png` after
-`make e2e`; `analysis.png` is
-`build/e2e/readme-analysis.png` from
+`make e2e`; `analysis.png` and `zen.png` are
+`build/e2e/readme-analysis.png` and `readme-zen.png` from
 `make e2e E2E_SCENARIOS=tools/emulator/shots/readme.lua`.
 
 ### Writing an e2e scenario

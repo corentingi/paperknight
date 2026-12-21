@@ -31,6 +31,8 @@ split_commits = false
 # plugin releases only (not stockfish-* tags)
 tag_pattern = "v[0-9].*"
 commit_parsers = [
+    # commits a later one supersedes (their subject is wrong now)
+    { sha = "b71cf93558c2ab9a1f6909c6ee6d73fd6a061d31", skip = true }, # clocks "at Black's right"
     { message = "^feat", group = "<!-- 0 -->New" },
     { message = "^fix", group = "<!-- 1 -->Fixed" },
     { message = "^perf", group = "<!-- 2 -->Faster" },

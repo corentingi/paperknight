@@ -15,7 +15,7 @@ Tested on a Kindle Paperwhite 3. Users report it works on a Kindle Scribe
 | **Analysis board** | **Play** | **Master games** |
 | ![The analysis board with the opening named](docs/screenshots/analysis.png) | ![A game against Stockfish, as Black](docs/screenshots/play.png) | ![Guess the move in the Opera Game: Morphy's move found](docs/screenshots/games.png) |
 | **Puzzle stats** | **Night mode** | |
-| ![Results per puzzle theme](docs/screenshots/stats.png) | ![A puzzle in night mode](docs/screenshots/night.png) | |
+| ![Results per puzzle theme](docs/screenshots/stats.png) | ![A puzzle in night mode](docs/screenshots/night.png) | ![Zen mode, face to face with a clock](docs/screenshots/zen.png) |
 
 ## Features
 
