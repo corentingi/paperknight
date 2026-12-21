@@ -116,7 +116,7 @@ function PkPlayView:_layout()
     self.list_shown = self.list_pref and not self.zen
     local pad = Size.padding.default
     -- a clock line: the height of its text
-    local probe = TextWidget:new{ text = "0:00", face = Font:getFace("cfont", 18) }
+    local probe = TextWidget:new{ text = "0:00", face = self:_clockFace() }
     self.clock_h = probe:getSize().h + Screen:scaleBySize(4)
     probe:free()
     local clocks_h = self.timer and 2 * self.clock_h or 0
@@ -211,6 +211,15 @@ function ClockRow:paintTo(bb, x, y)
     CenterContainer.paintTo(self, bb, x, y)
 end
 
+-- The clocks' font: larger face to face, read from across the table.
+function PkPlayView:_clockFace()
+    return Font:getFace("cfont", self:_clockSize())
+end
+
+function PkPlayView:_clockSize()
+    return self.face_to_face and 26 or 18
+end
+
 -- An empty clock line, as wide as the screen, its text at the board's edge.
 function PkPlayView:_clockRow()
     local Edge = self.board.flipped and RightContainer or LeftContainer
@@ -218,12 +227,14 @@ function PkPlayView:_clockRow()
         edge = self.board.flipped and "right" or "left", -- (tests)
         dimen = Geometry:new{ w = self.dimen.w, h = self.clock_h },
         Edge:new{
-            -- (a margin from the screen's edge when the board fills the width)
+            -- (a margin from the board's edge, and from the screen's when the
+            -- board fills the width)
             dimen = Geometry:new{
-                w = math.min(self.board:getSize().w, self.dimen.w - 2 * Size.padding.large),
+                w = math.min(self.board:getSize().w, self.dimen.w - 2 * Size.padding.large)
+                    - 2 * Size.padding.large,
                 h = self.clock_h,
             },
-            TextWidget:new{ text = "", face = Font:getFace("cfont", 18) },
+            TextWidget:new{ text = "", face = self:_clockFace() },
         },
     }
 end
@@ -234,7 +245,7 @@ function PkPlayView:_clockWidget(color)
     local timer = self.timer
     local text = PkSide.mark(color) .. " " .. PkPlayView.clockText(timer:getRemainingTime(color))
     local drawn_bold = timer.running and timer.currentPlayer == color
-    local tw = TextWidget:new{ text = text, face = Font:getFace("cfont", 18), bold = drawn_bold }
+    local tw = TextWidget:new{ text = text, face = self:_clockFace(), bold = drawn_bold }
     local top = self.board.flipped and "w" or "b"
     if not (self.face_to_face and color == top) then return tw, text, drawn_bold end
     local size = tw:getSize()
@@ -258,7 +269,7 @@ function PkPlayView:_updateClocks(all)
             local edge = row[1]
             if edge[1] then edge[1]:free() end
             edge[1] = widget
-            row.key, row.text, row.bold = key, text, drawn_bold
+            row.key, row.text, row.bold, row.size = key, text, drawn_bold, self:_clockSize()
             if not all and row.painted then
                 UIManager:setDirty(self, PkRefresh.STEP, row.dimen)
             end

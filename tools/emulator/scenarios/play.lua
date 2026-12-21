@@ -130,6 +130,9 @@ return function(h)
     h.check(clock("b").dimen.y < bd.y and clock("w").dimen.y >= bd.y + bd.h, ("Black's clock above the board, White's below: b %s w %s board %s+%s"):format(tostring(clock("b").dimen.y), tostring(clock("w").dimen.y), bd.y, bd.h))
     h.check(clock("b").edge == "left" and clock("w").edge == "left", "both on the left edge, Black's right")
     h.check(upside("b") and not upside("w"), "face to face: Black's clock upside down")
+    h.check(clock("w").size == 26 and clock("b").size == 26, "face to face: larger clocks")
+    h.check(clock("w")[1].dimen.w <= bd.w - 2 * require("ui/size").padding.large,
+        "the clocks a margin from the board's edge")
     h.check(not view.title_bar.subtitle_widget.text:find("5:00", 1, true), "no times in the subtitle: "
         .. view.title_bar.subtitle_widget.text)
     view:flip()
