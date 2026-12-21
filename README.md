@@ -8,8 +8,11 @@ the e-ink screen and without a network connection.
 
 It is designed for the **Kindle Paperwhite 2** and its 6" e-ink screen: the
 board is drawn and refreshed so that moves don't flash. It should run on any
-e-reader with KOReader (other Kindles, Kobo, PocketBook), but has only been
-tested on the Paperwhite 2: if you try it on another one,
+e-reader with KOReader (other Kindles, Kobo, PocketBook). It is tested on
+the Paperwhite 2, and users report it works on a Kindle Paperwhite 3
+([#2](https://github.com/corentingi/paperknight/issues/2)) and a Kindle
+Scribe 2024 ([#3](https://github.com/corentingi/paperknight/issues/3)). If
+you try it on another one,
 [say how it went](https://github.com/corentingi/paperknight/issues/new/choose).
 
 | Puzzles | Studies | Openings |
