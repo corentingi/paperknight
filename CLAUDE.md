@@ -120,6 +120,26 @@ committed; read it too when present).
 - Measure, don't guess: `h.recordRefreshes()` in an e2e scenario gives the
   refreshes sent to the screen (after merges and promotions).
 
+## Writing docs
+- Pages people read (README, `site/`, the user guides in `docs/`,
+  CONTRIBUTING): short and direct.
+  - One question per section; the first sentence answers it.
+  - Each fact once, where the reader looks for it. The README links,
+    `docs/` explains.
+  - Short sentences, one idea each; no chains of colons, semicolons and
+    parentheses.
+  - Leave out internals (ADRs, algorithms, build variables), obvious steps,
+    reassurance, hedges and marketing words. Cut repetition, not features.
+  - Steps numbered, one action each. UI labels, menu paths, file names and
+    commands exactly as the app and code spell them (`Settings…`).
+  - Plain neutral English; no emojis or exclamation marks.
+- Reference docs (architecture, e-ink refreshes, releasing, formats, data
+  sources, development, roadmap) are read rarely, mostly by models: don't
+  shorten them. Keep their facts accurate, each in one place, under
+  headings that grep well.
+- Never invent a fact: check it in the code. ADRs and reviews are dated
+  records: never rewritten (amend an ADR with a dated note).
+
 ## Chess test data
 - Validate every FEN/PGN written into a test or fixture with python-chess
   first (`pipeline/.venv/bin/python -c ...`): legality, castling rights,

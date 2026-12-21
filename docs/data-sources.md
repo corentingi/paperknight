@@ -38,5 +38,5 @@ an "only move").
 ## Engine
 
 Stockfish (GPL-3.0). The Kochess fork shipped a static ARMv7 soft-float build
-(`arm-linux-musleabi`, no embedded NNUE, 55 MB unstripped). How we provide the
-binary is an open decision (see roadmap).
+(`arm-linux-musleabi`, no embedded NNUE, 55 MB unstripped). How Paperknight
+provides the binary: [stockfish.md](stockfish.md).

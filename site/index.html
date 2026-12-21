@@ -12,7 +12,7 @@
   <div class="wrap">
     <p class="kicker">KOReader plugin · made for the Kindle Paperwhite</p>
     <h1>Paperknight</h1>
-    <p class="lede">Offline chess training for e-ink readers: rated puzzles, Lichess studies, your own opening repertoire with spaced repetition, an analysis board and Stockfish, on the e-ink screen and without a network connection.</p>
+    <p class="lede">Offline chess training for e-ink readers: rated puzzles, Lichess studies, your own opening repertoire with spaced repetition, an analysis board and Stockfish.</p>
     <p class="actions">
       <a class="button primary" href="#install">Install</a>
       <a class="button" href="https://github.com/corentingi/paperknight">Source on GitHub</a>
@@ -37,30 +37,30 @@
   <section class="wrap features">
     <h2>What it does</h2>
     <ul>
-      <li><strong>Puzzles</strong> from the Lichess puzzle database, fully offline: a Glicko-2 rating, puzzles around your level, themes, hints and solutions, missed puzzles back after 3, 7 and 21 days, and stats per theme.</li>
-      <li><strong>Studies</strong>: any PGN or Lichess study, with variations, comments, arrows, interactive lessons, and a move list you can tap.</li>
-      <li><strong>Openings</strong>: drill your own repertoire with spaced repetition. New moves first, tested on the days after; the moves you know are played for you.</li>
-      <li><strong>Analysis board</strong> with Stockfish's evaluation and best line; save a line as a study.</li>
-      <li><strong>Play</strong> against Stockfish at the strength you choose, or two players face to face on one Kindle.</li>
-      <li><strong>Master games</strong>: guess the moves of 75 famous games, from the Immortal Game to Ding – Gukesh; good alternatives count, key moments are announced.</li>
-      <li><strong>Made for e-ink</strong>: moves that don't flash, a night mode, opening names, links shown as QR codes.</li>
+      <li><strong>Puzzles</strong> from the Lichess database, picked around your rating. Theme filter, hints, and missed puzzles that come back after 3, 7 and 21 days. Stats per theme.</li>
+      <li><strong>Studies</strong>: any PGN or Lichess study, with variations, comments, arrows and interactive lessons.</li>
+      <li><strong>Openings</strong>: drill your own repertoire with spaced repetition. The moves you know are played for you.</li>
+      <li><strong>Analysis board</strong> with Stockfish's evaluation and best line. Save a line as a study.</li>
+      <li><strong>Play</strong> against Stockfish at the strength you choose, or two players on one e-reader.</li>
+      <li><strong>Master games</strong>: guess the moves of 75 famous games, from the Immortal Game to Ding – Gukesh. Good alternatives count too.</li>
+      <li><strong>Made for e-ink</strong>: moves don't flash. Night mode. Opening names. Links become QR codes.</li>
     </ul>
-    <p class="note">Everything runs on the device: no account, no tracking, no network needed once installed.</p>
+    <p class="note">No account, no tracking, no network needed once installed.</p>
   </section>
 
   <section class="wrap" id="install">
     <h2>Install</h2>
-    <p>You need an e-reader with <a href="https://koreader.rocks">KOReader</a>: a jailbroken Kindle (tested on a Kindle Paperwhite 3), a Kobo, a PocketBook… Users report it works on a Kindle Scribe 2024 (<a href="https://github.com/corentingi/paperknight/blob/main/docs/devices.md">devices</a>): on another one, <a href="https://github.com/corentingi/paperknight/issues/new/choose">say how it went</a>.</p>
+    <p>You need an e-reader with <a href="https://koreader.rocks">KOReader</a>: a jailbroken Kindle, a Kobo, a PocketBook… Tested on a Kindle Paperwhite 3. Users report it works on a Kindle Scribe 2024 (<a href="https://github.com/corentingi/paperknight/blob/main/docs/devices.md">devices</a>). On another one, <a href="https://github.com/corentingi/paperknight/issues/new/choose">say how it went</a>.</p>
     <h3>Over USB</h3>
-    <p>Download <code>paperknight-&lt;version&gt;-usb.zip</code> from the <a href="https://github.com/corentingi/paperknight/releases/latest">latest release</a> and unzip it. Connect the Kindle and copy <strong>what is inside</strong> the zip's <code>koreader</code> folder (<code>plugins</code>, <code>fonts</code>, <code>paperknight</code>) into the device's KOReader folder (<code>koreader</code> on a Kindle, <code>.adds/koreader</code> on a Kobo, <code>applications/koreader</code> on a PocketBook); don't replace that folder itself (on a Mac, Finder would delete KOReader's own files). Restart KOReader: <strong>Paperknight</strong> is in the Tools menu. The zip holds everything, <strong>Stockfish</strong> 18 for the Paperwhite 3 included (the engine behind the analysis board and playing against the engine).</p>
+    <p>Download <code>paperknight-&lt;version&gt;-usb.zip</code> from the <a href="https://github.com/corentingi/paperknight/releases/latest">latest release</a> and unzip it. Connect the e-reader and copy <strong>what is inside</strong> the zip's <code>koreader</code> folder (<code>plugins</code>, <code>fonts</code>, <code>paperknight</code>) into the device's KOReader folder: <code>koreader</code> on a Kindle, <code>.adds/koreader</code> on a Kobo, <code>applications/koreader</code> on a PocketBook. Don't replace the folder itself: on a Mac, Finder would delete KOReader's files. Restart KOReader. <strong>Paperknight</strong> is in the Tools menu. The zip includes the puzzles and <strong>Stockfish</strong> for ARMv7 e-readers.</p>
     <h3>In a terminal</h3>
-    <p>On the e-reader (kterm or SSH; the installer finds KOReader on a Kindle, a Kobo or a PocketBook):</p>
+    <p>On the e-reader, in kterm or SSH:</p>
     <pre><code>curl -fkL https://github.com/corentingi/paperknight/releases/latest/download/install.sh | sh</code></pre>
-    <p>The installer shows what it will install and offers Stockfish. It checks every download before changing anything, and your own studies are kept.</p>
+    <p>The installer checks every download and keeps your studies and repertoires.</p>
     <h3>Updates</h3>
-    <p>In Paperknight, <em>Settings… → Check for updates…</em> (Wi-Fi on): it downloads only what changed. It checks GitHub's certificate with KOReader's own certificate list, then every archive against the checksum written in the installer; a device whose <code>curl</code> is too old to check the certificate downloads without that check, and says so. The terminal command uses <code>curl -k</code> so that it works everywhere.</p>
+    <p>In Paperknight, <em>Settings… → Check for updates…</em>, with Wi-Fi on. It downloads only what changed and checks every archive against its checksum. The terminal command uses <code>curl -k</code>, which skips the certificate check, so that it works on any device.</p>
     <h3>Your studies and repertoires</h3>
-    <p>Copy PGN files (a Lichess study exported as PGN, for example) to <code>koreader/paperknight/studies/</code> or <code>koreader/paperknight/repertoires/</code> on the Kindle.</p>
+    <p>Copy PGN files, such as a Lichess study exported as PGN, to <code>koreader/paperknight/studies/</code> or <code>koreader/paperknight/repertoires/</code> on the e-reader.</p>
   </section>
 
   <section class="wrap">
