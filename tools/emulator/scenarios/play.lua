@@ -119,16 +119,16 @@ return function(h)
     h.check(not view.board.flipped and view.board.face_to_face, "White's side, face to face")
     h.check(sq("e8").icon_rotation_angle == 180 and (sq("e1").icon_rotation_angle or 0) == 0,
         "the black king upside down, the white one upright")
-    -- flipped: White across the Kindle now, their pieces turned
-    -- the clocks beside the board, at Black's right: Black's above, White's
-    -- below, on the left edge; face to face, Black's upside down
+    -- the clocks beside the board, Black's above, White's below; face to
+    -- face each at its player's right (the top one at the screen's left)
+    -- and the top one upside down
     local function clock(c) return view.clock_rows and view.clock_rows[c] end
     local function upside(c) return (clock(c)[1][1].rotation_angle or 0) == 180 end
     local bd = view.board.dimen
     h.check(clock("w") and clock("w").text:find("5:00", 1, true) and clock("b").text:find("5:00", 1, true),
         "the clocks: " .. (clock("w") and clock("w").text or "none"))
     h.check(clock("b").dimen.y < bd.y and clock("w").dimen.y >= bd.y + bd.h, ("Black's clock above the board, White's below: b %s w %s board %s+%s"):format(tostring(clock("b").dimen.y), tostring(clock("w").dimen.y), bd.y, bd.h))
-    h.check(clock("b").edge == "left" and clock("w").edge == "left", "both on the left edge, Black's right")
+    h.check(clock("b").edge == "left" and clock("w").edge == "right", "each clock at its player's right")
     h.check(upside("b") and not upside("w"), "face to face: Black's clock upside down")
     h.check(clock("w").size == 26 and clock("b").size == 26, "face to face: larger clocks")
     h.check(clock("w")[1].dimen.w <= bd.w - 2 * require("ui/size").padding.large,
@@ -140,16 +140,22 @@ return function(h)
     h.check(sq("e1").icon_rotation_angle == 180 and (sq("e8").icon_rotation_angle or 0) == 0,
         "flipped: the white king upside down, the black one upright")
     bd = view.board.dimen
-    h.check(clock("w").dimen.y < bd.y and clock("b").edge == "right" and upside("w") and not upside("b"),
-        "flipped: White's clock above and upside down, both on the right edge (Black's right)")
+    -- flipped: White across the Kindle now, their pieces and clock turned
+    h.check(clock("w").dimen.y < bd.y and clock("w").edge == "left" and clock("b").edge == "right"
+        and upside("w") and not upside("b"), "flipped: White's clock above, upside down, at White's right")
     view:flip()
     h.settle()
     h.check(sq("e8").icon_rotation_angle == 180, "flipped back")
-    h.check(panel():find("The clock starts with the next move.", 1, true), "clock waits: " .. panel())
+    -- the clocks show the turn: no turn line in the panel, a pause mark
+    -- beside White's clock until it starts, then a run mark
+    h.check(not panel():find("to move", 1, true) and not panel():find("clock", 1, true),
+        "no turn or clock line in the panel: " .. panel())
+    h.check(clock("w").mark == "pause" and clock("b").mark == nil, "a pause mark beside White's clock")
     h.shot("play-face-to-face")
     move("f2", "f3")
     h.check(view.timer.running and view.timer.currentPlayer == "b", "Black's clock runs")
     h.check(clock("b").bold and not clock("w").bold, "the running clock in bold")
+    h.check(clock("b").mark == "run" and clock("w").mark == nil, "the run mark beside Black's clock")
     h.check(sq("f3").icon_rotation_angle == 0 or sq("f3").icon_rotation_angle == nil, "a moved white pawn upright")
     move("e7", "e5")
     h.check(sq("e5").icon_rotation_angle == 180, "a moved black pawn stays upside down")
@@ -232,6 +238,13 @@ return function(h)
     h.tapWidget(sq("d7")); h.tapWidget(sq("d5"))
     h.check(view.zen and history() == "e4 d5", "zen: taps on the board play moves: " .. history())
     view:toggleZen(); h.settle()
+
+    -- against Stockfish with a clock: both clocks upright, at the right
+    view:startGame(require("pkplay").new({ opponent = "engine", side = "w", level = 1500, face = true,
+        clock = "5+0" }, { engine = view.has_engine }))
+    h.settle()
+    h.check(view.play:vsEngine() and clock("w").edge == "right" and clock("b").edge == "right"
+        and not upside("w") and not upside("b"), "against Stockfish: both clocks upright, at the right")
 
     view:onClose()
     h.settle()

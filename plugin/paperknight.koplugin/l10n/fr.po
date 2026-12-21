@@ -580,10 +580,6 @@ msgstr "Échec. Trait aux %1."
 msgid "%1 to move."
 msgstr "Trait aux %1."
 
-#: pkplayview.lua:344
-msgid "The clock starts with the next move."
-msgstr "La pendule démarre au prochain coup."
-
 #: pkplayview.lua:440
 msgid "Stockfish played an illegal move (%1). Take back, or start a new game."
 msgstr "Stockfish a joué un coup illégal (%1). Reprenez le coup, ou commencez une nouvelle partie."

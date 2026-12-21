@@ -18,7 +18,10 @@ local ImageWidget = require("ui/widget/imagewidget")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local RightContainer = require("ui/widget/container/rightcontainer")
 local TextWidget = require("ui/widget/textwidget")
+local HorizontalGroup = require("ui/widget/horizontalgroup")
+local HorizontalSpan = require("ui/widget/horizontalspan")
 local VerticalGroup = require("ui/widget/verticalgroup")
+local Widget = require("ui/widget/widget")
 local VerticalSpan = require("ui/widget/verticalspan")
 local Blitbuffer = require("ffi/blitbuffer")
 local InfoMessage = require("ui/widget/infomessage")
@@ -127,7 +130,8 @@ function PkPlayView:_layout()
         return
     end
     local free_h = self.dimen.h - self.title_bar:getHeight() - self.buttons:getSize().h - clocks_h
-    local panel_min = Screen:scaleBySize(80)
+    -- with a clock, the clocks show the turn: two lines are enough
+    local panel_min = Screen:scaleBySize(self.timer and 54 or 80)
     self.board_size = math.min(self.dimen.w, free_h - panel_min - 3 * pad)
     self.text_h = free_h - self.board_size - 3 * pad
 end
@@ -190,7 +194,7 @@ function PkPlayView:_addClocks()
     if not self.timer then return end
     local top = self.board.flipped and "w" or "b"
     local bottom = top == "w" and "b" or "w"
-    local rows = { [top] = self:_clockRow(), [bottom] = self:_clockRow() }
+    local rows = { [top] = self:_clockRow(true), [bottom] = self:_clockRow(false) }
     self.clock_rows = rows
     -- the board's container: the one around the board in the layout
     for i, w in ipairs(self.vgroup) do
@@ -220,11 +224,14 @@ function PkPlayView:_clockSize()
     return self.face_to_face and 26 or 18
 end
 
--- An empty clock line, as wide as the screen, its text at the board's edge.
-function PkPlayView:_clockRow()
-    local Edge = self.board.flipped and RightContainer or LeftContainer
+-- An empty clock line, as wide as the screen, its text at the board's edge:
+-- at each player's right face to face (the top one at the screen's left),
+-- else both at the right.
+function PkPlayView:_clockRow(at_top)
+    local left = self.face_to_face and at_top
+    local Edge = left and LeftContainer or RightContainer
     return ClockRow:new{
-        edge = self.board.flipped and "right" or "left", -- (tests)
+        edge = left and "left" or "right", -- (tests)
         dimen = Geometry:new{ w = self.dimen.w, h = self.clock_h },
         Edge:new{
             -- (a margin from the board's edge, and from the screen's when the
@@ -239,21 +246,57 @@ function PkPlayView:_clockRow()
     }
 end
 
--- The widget for `color`'s time: bold when running, upside down at the top
--- face to face.
+-- The turn beside the clock of the side to move: ▶ while its clock runs,
+-- ⏸ before the clock starts (drawn, not a glyph: every font has them).
+local TurnMark = Widget:extend{ kind = "run", size = 20 }
+function TurnMark:getSize()
+    return Geometry:new{ w = self.size, h = self.size }
+end
+function TurnMark:paintTo(bb, x, y)
+    local s, c = self.size, Blitbuffer.COLOR_BLACK
+    if self.kind == "pause" then
+        local bar = math.max(2, math.floor(s / 3))
+        bb:paintRect(x + math.floor(s / 12), y, bar, s, c)
+        bb:paintRect(x + s - math.floor(s / 12) - bar, y, bar, s, c)
+        return
+    end
+    for i = 0, s - 1 do -- a triangle pointing right
+        local half = math.min(i, s - 1 - i)
+        bb:paintRect(x, y + i, half + 1, 1, c)
+    end
+end
+
+-- The turn mark of `color`'s clock: "run", "pause" or nil.
+function PkPlayView:_turnMark(color)
+    if self.play.result or self.play:turn() ~= color then return nil end
+    return self.timer.running and "run" or "pause"
+end
+
+-- The widget for `color`'s time: the turn mark, bold when running, upside
+-- down at the top face to face.
 function PkPlayView:_clockWidget(color)
     local timer = self.timer
     local text = PkSide.mark(color) .. " " .. PkPlayView.clockText(timer:getRemainingTime(color))
     local drawn_bold = timer.running and timer.currentPlayer == color
     local tw = TextWidget:new{ text = text, face = self:_clockFace(), bold = drawn_bold }
+    local th = tw:getSize().h
+    local mark_size = math.floor(th * 0.45)
+    local mark = self:_turnMark(color)
+    local w = HorizontalGroup:new{
+        align = "center",
+        mark and TurnMark:new{ kind = mark, size = mark_size } or HorizontalSpan:new{ width = mark_size },
+        HorizontalSpan:new{ width = math.floor(mark_size / 2) },
+        tw,
+    }
     local top = self.board.flipped and "w" or "b"
-    if not (self.face_to_face and color == top) then return tw, text, drawn_bold end
+    if not (self.face_to_face and color == top) then return w, text, drawn_bold, mark end
+    tw = w
     local size = tw:getSize()
     local bb = Blitbuffer.new(size.w, size.h, Blitbuffer.TYPE_BB8)
     bb:fill(Blitbuffer.COLOR_WHITE)
     tw:paintTo(bb, 0, 0)
     tw:free()
-    return ImageWidget:new{ image = bb, image_disposable = true, rotation_angle = 180 }, text, drawn_bold
+    return ImageWidget:new{ image = bb, image_disposable = true, rotation_angle = 180 }, text, drawn_bold, mark
 end
 
 --- Shows the clocks' times (`all`: both, else those that changed), each
@@ -264,12 +307,13 @@ function PkPlayView:_updateClocks(all)
     for color, row in pairs(rows) do
         local bold = timer.running and timer.currentPlayer == color
         local key = PkPlayView.clockText(timer:getRemainingTime(color)) .. (bold and "*" or "") .. PkSide.mark(color)
+            .. (self:_turnMark(color) or "")
         if all or row.key ~= key then
-            local widget, text, drawn_bold = self:_clockWidget(color)
+            local widget, text, drawn_bold, mark = self:_clockWidget(color)
             local edge = row[1]
             if edge[1] then edge[1]:free() end
             edge[1] = widget
-            row.key, row.text, row.bold, row.size = key, text, drawn_bold, self:_clockSize()
+            row.key, row.text, row.bold, row.size, row.mark = key, text, drawn_bold, self:_clockSize(), mark
             if not all and row.painted then
                 UIManager:setDirty(self, PkRefresh.STEP, row.dimen)
             end
@@ -520,14 +564,13 @@ function PkPlayView:refresh(page)
         lines[#lines + 1] = result
     elseif play:isEngineTurn() then
         lines[#lines + 1] = _("Stockfish is thinking…")
+    elseif self.timer then -- luacheck: ignore 542
+        -- (nothing: the clocks show the turn, the moves a check)
     elseif play:vsEngine() then
         lines[#lines + 1] = self.game.in_check() and _("Check. Your move.") or _("Your move.")
     else
         lines[#lines + 1] = T(self.game.in_check() and _("Check. %1 to move.") or _("%1 to move."),
             PkSide.name(play:turn()))
-    end
-    if self.timer and not self.timer.running and not result and not self.zen then
-        lines[#lines + 1] = _("The clock starts with the next move.")
     end
     local fens = { play.start_fen }
     do
