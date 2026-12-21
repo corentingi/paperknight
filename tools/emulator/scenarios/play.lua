@@ -164,6 +164,56 @@ return function(h)
     h.check(h.waitFor(function() return view.play.result ~= nil end, 8), "flag fell")
     h.check(panel():find("Black wins on time.", 1, true), "on time: " .. panel())
 
+    -- 8. Zen mode (☰, as on Lichess): the board alone, the clocks above it,
+    -- how the game ended below it; a tap on a blank part (or Back) leaves
+    -- it. Remembered.
+    local size = view.board_size
+    local Screen = require("device").screen
+    local W, H = Screen:getWidth(), Screen:getHeight()
+    local function shown(w)
+        for _, x in ipairs(view.vgroup) do if x == w then return true end end
+        return false
+    end
+    local function zenOn()
+        view:showMenu(); h.settle()
+        h.tapWidget(h.findButton(view.menu_dialog, "Zen mode")); h.settle()
+    end
+    zenOn()
+    h.check(view.zen and PkProgress.readSetting("play.zen") == "1", "zen mode on, remembered")
+    h.check(not shown(view.title_bar) and not shown(view.buttons) and not view.movelist,
+        "zen: no title bar, buttons or move list")
+    h.check(panel() == "Black wins on time.", "zen: below the board, only the result: " .. panel())
+    local bd = view.board.dimen
+    h.check(view.board_size > size and bd.y > 0 and bd.y + bd.h < H,
+        ("zen: a larger board, %d then %d, between two blank parts"):format(size, view.board_size))
+    view:startGame(require("pkplay").new(view:settings(), { engine = view.has_engine }))
+    h.settle()
+    h.check(panel() == "", "zen: nothing under the board during a game: " .. panel())
+    h.check(view.zen_clock.text:find("5:00 · ", 1, true), "zen: the clocks above: " .. view.zen_clock.text)
+    move("e2", "e4")
+    h.check(history() == "e4" and panel() == "", "zen: a move on the board, still nothing: " .. panel())
+    h.shot("play-zen")
+    -- Back leaves zen mode, the game stays open
+    view:onClose(); h.settle()
+    h.check(not view.zen and top() == view and shown(view.title_bar), "Back: out of zen mode, Play still open")
+    -- closed in zen mode and reopened: still zen; a tap above the board leaves it
+    zenOn()
+    require("pkrefresh").close(view); h.settle()
+    view = pk:startGame{ engine_path = script }
+    h.settle()
+    h.check(view.zen and history() == "e4" and panel() == "", "reopened: still in zen mode: " .. panel())
+    h.tap(math.floor(W / 2), 5)
+    h.check(not view.zen and PkProgress.readSetting("play.zen") == "0", "a tap above the board: zen mode off")
+    h.check(panel():find("1. e4", 1, true) and view.board_size == size and shown(view.buttons),
+        "the moves, the buttons and the board as before: " .. panel())
+    zenOn()
+    h.tap(math.floor(W / 2), H - 5)
+    h.check(not view.zen, "a tap below the board: zen mode off")
+    zenOn()
+    h.tapWidget(sq("d7")); h.tapWidget(sq("d5"))
+    h.check(view.zen and history() == "e4 d5", "zen: taps on the board play moves: " .. history())
+    view:toggleZen(); h.settle()
+
     view:onClose()
     h.settle()
 end

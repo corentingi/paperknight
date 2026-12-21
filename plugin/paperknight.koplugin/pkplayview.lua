@@ -9,7 +9,14 @@ local ButtonDialog = require("ui/widget/buttondialog")
 local ButtonTable = require("ui/widget/buttontable")
 local ConfirmBox = require("ui/widget/confirmbox")
 local Device = require("device")
+local CenterContainer = require("ui/widget/container/centercontainer")
+local Font = require("ui/font")
+local FrameContainer = require("ui/widget/container/framecontainer")
 local Geometry = require("ui/geometry")
+local GestureRange = require("ui/gesturerange")
+local TextWidget = require("ui/widget/textwidget")
+local VerticalGroup = require("ui/widget/verticalgroup")
+local Blitbuffer = require("ffi/blitbuffer")
 local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local InputDialog = require("ui/widget/inputdialog")
@@ -55,13 +62,23 @@ function PkPlayView:init()
     if Device:hasKeys() then
         self.key_events = { Close = { { Device.input.group.Back } } }
     end
-    PkNav.tapTitle(self, function() return self.title_bar end, "play") -- quick settings
+    PkNav.tapTitle(self, function() return not self.zen and self.title_bar end, "play") -- quick settings
+    -- zen mode: a tap above or below the board leaves it (the board takes
+    -- its own taps first)
+    self.ges_events.PkZenTap = { GestureRange:new{
+        ges = "tap",
+        range = function() return self.zen and self.dimen or nil end,
+    } }
     -- (the subtitle's discs follow at the next move or clock tick)
     PkSide.followNight(self, function(v) if v.raw_text then v:_setText(PkSide.swap(v.raw_text)) end end)
     self.has_engine = PkEngine.installed(self.engine_path)
     -- the board takes the whole width, as in puzzles: the moves in the
-    -- panel; the move list beside the board on request (☰, remembered)
-    self.list_shown = PkProgress.readSetting("play.movelist") == "1"
+    -- panel; the move list beside the board on request (☰, remembered).
+    -- Zen mode (☰, remembered, as on Lichess): the board alone, centred;
+    -- above it the clocks of a timed game, below it how the game ended. A
+    -- tap on either blank part (or Back) leaves it.
+    self.list_pref = PkProgress.readSetting("play.movelist") == "1"
+    self.zen = PkProgress.readSetting("play.zen") == "1"
     self.title_bar = TitleBar:new{
         fullscreen = true,
         title = _("Play"),
@@ -81,14 +98,28 @@ function PkPlayView:init()
         }},
         zero_sep = true,
     }
-    -- the board as large as the screen allows, the panel three lines below it
-    local free_h = self.dimen.h - self.title_bar:getHeight() - self.buttons:getSize().h
-    local panel_min = Screen:scaleBySize(80)
-    self.board_size = math.min(self.dimen.w, free_h - panel_min - 3 * Size.padding.default)
-    self.text_h = free_h - self.board_size - 3 * Size.padding.default
+    self:_layout()
     local saved, times = PkPlay.restore(PkProgress.readSetting("play.current"), { engine = self.has_engine })
     self.resumed = saved ~= nil
     self:startGame(saved or PkPlay.new(self:settings(), { engine = self.has_engine }), times)
+end
+
+--- The board as large as the screen allows, the panel three lines below
+-- it. In zen mode, the whole screen with a line above and below. The list
+-- follows the choice, never in zen mode.
+function PkPlayView:_layout()
+    self.list_shown = self.list_pref and not self.zen
+    local pad = Size.padding.default
+    if self.zen then
+        local line_h = Screen:scaleBySize(36) -- the clocks, the result
+        self.board_size = math.min(self.dimen.w, self.dimen.h - 2 * line_h - 4 * pad)
+        self.text_h = math.floor((self.dimen.h - self.board_size) / 2) - pad
+        return
+    end
+    local free_h = self.dimen.h - self.title_bar:getHeight() - self.buttons:getSize().h
+    local panel_min = Screen:scaleBySize(80)
+    self.board_size = math.min(self.dimen.w, free_h - panel_min - 3 * pad)
+    self.text_h = free_h - self.board_size - 3 * pad
 end
 
 --- The settings of the last new game (pkplay.lua).
@@ -127,8 +158,67 @@ end
 -- that follows shows it).
 function PkPlayView:_build(flipped)
     self:_buildScreen(flipped)
+    if self.zen then self:_buildZen() end
     self.board.game = self.game
     self.board:updateBoard(true)
+end
+
+-- Zen mode: the board of _buildScreen, centred, between the clock line and
+-- the panel (the result), without title bar or buttons.
+function PkPlayView:_buildZen()
+    local pad = Size.padding.default
+    local band_h = math.floor((self.dimen.h - self.board:getSize().h) / 2)
+    self.zen_clock = TextWidget:new{ text = self:_zenClock(), face = Font:getFace("cfont", 18) }
+    self.zen_top = CenterContainer:new{
+        dimen = Geometry:new{ w = self.dimen.w, h = band_h },
+        self.zen_clock,
+    }
+    self.vgroup = VerticalGroup:new{
+        align = "center",
+        self.zen_top,
+        CenterContainer:new{
+            dimen = Geometry:new{ w = self.dimen.w, h = self.board:getSize().h },
+            self.board,
+        },
+        self.text,
+    }
+    self.text_h = self.dimen.h - band_h - self.board:getSize().h - pad
+    self[1] = FrameContainer:new{
+        background = Blitbuffer.COLOR_WHITE,
+        bordersize = 0,
+        padding = 0,
+        width = self.dimen.w,
+        height = self.dimen.h,
+        self.vgroup,
+    }
+end
+
+-- "○ 4:58 · ● 5:00" in zen mode with a clock, else nothing.
+function PkPlayView:_zenClock()
+    local timer = self.timer
+    if not timer then return "" end
+    return T("%1 %2 · %3 %4", PkSide.mark("w"), PkPlayView.clockText(timer:getRemainingTime("w")),
+        PkSide.mark("b"), PkPlayView.clockText(timer:getRemainingTime("b")))
+end
+
+-- Zen mode: a short rounded bar near the top and bottom edges (as a
+-- phone's home indicator) shows where a tap leaves it.
+function PkPlayView:paintTo(bb, x, y)
+    InputContainer.paintTo(self, bb, x, y)
+    if not self.zen then return end
+    local w, h, r = Screen:scaleBySize(90), Screen:scaleBySize(5), Screen:scaleBySize(2)
+    local margin = Screen:scaleBySize(10)
+    local bx = x + math.floor((self.dimen.w - w) / 2)
+    bb:paintRoundedRect(bx, y + margin, w, h, Blitbuffer.COLOR_DARK_GRAY, r)
+    bb:paintRoundedRect(bx, y + self.dimen.h - margin - h, w, h, Blitbuffer.COLOR_DARK_GRAY, r)
+end
+
+function PkPlayView:onPkZenTap(_arg, ges)
+    if not self.zen then return false end
+    local b = self.board and self.board.dimen
+    if b and ges.pos and ges.pos.y >= b.y and ges.pos.y < b.y + b.h then return false end
+    self:toggleZen()
+    return true
 end
 
 --- The new game dialog; Start begins the game (settings remembered).
@@ -289,6 +379,14 @@ function PkPlayView:_subtitle()
 end
 
 function PkPlayView:_setSubtitle()
+    if self.zen then
+        local text = self:_zenClock()
+        if self.zen_clock and text ~= self.zen_clock.text then
+            self.zen_clock:setText(text)
+            UIManager:setDirty(self, PkRefresh.STEP, self.zen_top.dimen)
+        end
+        return
+    end
     PkRefresh.setSubTitle(self, self:_subtitle())
 end
 
@@ -330,7 +428,9 @@ function PkPlayView:refresh(page)
     board:setLocked(not play:isUserTurn())
     local lines = {}
     local result = play:resultText()
-    if result then
+    if self.zen then
+        lines[1] = result
+    elseif result then
         lines[#lines + 1] = result
     elseif play:isEngineTurn() then
         lines[#lines + 1] = _("Stockfish is thinking…")
@@ -340,7 +440,7 @@ function PkPlayView:refresh(page)
         lines[#lines + 1] = T(self.game.in_check() and _("Check. %1 to move.") or _("%1 to move."),
             PkSide.name(play:turn()))
     end
-    if self.timer and not self.timer.running and not result then
+    if self.timer and not self.timer.running and not result and not self.zen then
         lines[#lines + 1] = _("The clock starts with the next move.")
     end
     local fens = { play.start_fen }
@@ -353,11 +453,11 @@ function PkPlayView:refresh(page)
         end
     end
     -- the last moves (unless the list shows them), then the opening
-    if not self.movelist then
+    if not self.movelist and not self.zen then
         local line = self:_lineText()
         if line then lines[#lines + 1] = line end
     end
-    local opening = PkOpeningNames.latest(fens)
+    local opening = not self.zen and PkOpeningNames.latest(fens)
     if opening then lines[#lines + 1] = opening end
     self:_setText(table.concat(lines, "\n"))
     local sans = {}
@@ -481,10 +581,14 @@ function PkPlayView:showMenu()
             { text = _("Flip board"), callback = function() close(); self:flip() end },
         },
         {
-            { text = self.list_shown and _("Hide move list") or _("Show move list"),
+            { text = self.list_pref and _("Hide move list") or _("Show move list"),
               callback = function() close(); self:toggleList() end },
             { text = _("Save game as a study…"), enabled = #self.game.history() > 0,
               callback = function() close(); self:askSave() end },
+        },
+        {
+            { text = _("Zen mode"),
+              callback = function() close(); self:toggleZen() end },
         },
     }
     buttons[#buttons + 1] = PkNav.moreRow(close, "play")
@@ -499,9 +603,22 @@ function PkPlayView:flip()
 end
 
 function PkPlayView:toggleList()
-    self.list_shown = not self.list_shown
-    PkProgress.writeSetting("play.movelist", self.list_shown and "1" or "0")
+    self.list_pref = not self.list_pref
+    PkProgress.writeSetting("play.movelist", self.list_pref and "1" or "0")
+    self:_layout()
     self:_build(self.board.flipped)
+    self:refresh(true)
+end
+
+--- Zen mode on or off (remembered): the board may grow, so it is rebuilt.
+function PkPlayView:toggleZen()
+    self.zen = not self.zen
+    PkProgress.writeSetting("play.zen", self.zen and "1" or "0")
+    self:_layout()
+    local flipped = self.board.flipped
+    self.board:free()
+    self.board = nil -- (_buildScreen keeps a board of another size)
+    self:_build(flipped)
     self:refresh(true)
 end
 
@@ -541,6 +658,10 @@ function PkPlayView:askSave()
 end
 
 function PkPlayView:onClose()
+    if self.zen then -- Back: out of zen mode first
+        self:toggleZen()
+        return true
+    end
     PkRefresh.close(self)
     return true
 end

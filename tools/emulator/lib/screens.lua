@@ -98,6 +98,19 @@ return function(h)
     h.settle()
     h.tapWidget(h.findButton(view.setup, "Start")); h.settle()
     layout("play", view)
+    -- zen mode: the board alone, whole and square, wider than with the
+    -- buttons; a tap above it leaves zen mode
+    local before = view.board_size
+    view:toggleZen(); h.settle()
+    h.check(view.zen and (view.panel_text or "") == "", "play: zen mode, nothing under the board")
+    local bd = view.board.dimen
+    h.check(onScreen(bd) and bd.y > 0 and bd.y + bd.h < H, "play-zen: the board on the screen: " .. rect(bd))
+    local a1 = square(view, "a1").dimen
+    h.check(math.abs(a1.w - a1.h) <= 1, "play-zen: square squares: " .. rect(a1))
+    h.check(view.board_size >= before, ("play-zen: the board as large or larger, %d then %d"):format(before, view.board_size))
+    h.shot("screens-" .. size .. "-play-zen")
+    h.tap(math.floor(W / 2), 5)
+    h.check(not view.zen, "play-zen: a tap above the board leaves it")
     view:onClose(); h.settle()
 
     -- The analysis board, with its move list; a move tapped on the board

@@ -193,6 +193,9 @@ msgstr "Jouer l’autre camp"
 msgid "Hide move list"
 msgstr "Masquer la liste des coups"
 
+msgid "Zen mode"
+msgstr "Mode zen"
+
 #: pkdrillview.lua:272 pkgamesview.lua:413 pkplayview.lua:484 pkstudyview.lua:466
 msgid "Show move list"
 msgstr "Afficher la liste des coups"

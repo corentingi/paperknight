@@ -31,7 +31,7 @@ Tested on a Kindle Paperwhite 3. Users report it works on a Kindle Scribe
   with a QR code.
 - **Play** against Stockfish (from 1350 Elo to full strength, optional
   clock) or two players on one e-reader. Games can be resumed, saved as a
-  study or analysed.
+  study or analysed. Zen mode shows only the board; a tap above or below it leaves.
 - **Master games**: guess the moves of 75 famous games, from the Immortal
   Game (1851) to Ding – Gukesh (2024). Moves as good as the master's count
   too; no engine needed.
