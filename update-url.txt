@@ -1,0 +1,1 @@
+https://github.com/corentingi/paperknight/releases/latest/download/install.sh
