@@ -66,11 +66,13 @@ You need [KOReader](https://koreader.rocks) on your e-reader.
 **From KOReader**, with the
 [App Store plugin](https://github.com/omer-faruq/appstore.koplugin):
 
-1. Search for `paperknight` and install it from the repository.
-2. Restart KOReader. Paperknight is in the **Tools** menu.
-3. Open **Puzzles** and tap **Download** to get the puzzles.
-4. For Stockfish ([ARMv7 e-readers](docs/stockfish.md)), go to *Settings… →
-   Stockfish: install…*.
+1. Search for `paperknight` and install it.
+2. In the download options, choose `paperknight-<version>-usb.zip`. It includes
+   the puzzles and Stockfish.
+3. Restart KOReader. Paperknight is in the **Tools** menu.
+
+If you chose *Direct download from repo* instead, open **Puzzles** and tap
+**Download** to get the puzzles.
 
 **Over USB:**
 
