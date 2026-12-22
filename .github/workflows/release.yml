@@ -121,3 +121,12 @@ jobs:
           NOTES
           gh release create "$GITHUB_REF_NAME" --title "Paperknight $GITHUB_REF_NAME" \
             --notes-file notes.md --latest build/dist/out/*
+      - name: The plugin on the koreader-contrib branch
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          tools/dist/contrib-branch.sh "build/dist/out/paperknight-plugin-$GITHUB_REF_NAME.tar.gz" "$GITHUB_REF_NAME"

@@ -5,7 +5,7 @@ GitHub Actions builds and publishes everything (`.github/workflows/`):
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | every push to `main` and pull request | `make check` (Lua specs, pytest, installer tests under busybox, headless e2e) |
-| `release.yml` | a tag `vX.Y.Z` | tests, then the release files below, published as the release marked latest |
+| `release.yml` | a tag `vX.Y.Z` | tests, then the release files below, published as the release marked latest; the plugin on the `koreader-contrib` branch |
 | `puzzles.yml` | a tag `puzzles-YYYY-MM-DD` (the day it is built) | the puzzle pack from the Lichess database, published as a release of its own (not latest) |
 | `stockfish.yml` | a tag `stockfish-<sf tag>` (e.g. `stockfish-sf_18`) | Stockfish for each platform (`pw2` so far), checked under qemu, published as a release of its own (not latest) |
 | `pages.yml` | a push to `main` touching `site/` or the screenshots | the web page (`site/` + `docs/screenshots/`) on GitHub Pages |
@@ -128,6 +128,15 @@ The plugin gets `version.txt` with the tag. The release ships no study or
 repertoire: Lichess study text has no clear licence
 (`tools/dist/stage-release.sh` stages empty folders). A local `make dist`
 bundles whatever you staged in `build/dist/all`.
+
+The release's plugin then goes to the `koreader-contrib` branch
+(`tools/dist/contrib-branch.sh`): the plugin's files at the root, with
+`tools/dist/contrib-README.md` as README, one commit per version, never
+forced. [koreader/contrib](https://github.com/koreader/contrib) wants each
+plugin as a git submodule, and its submodule points to a commit of that
+branch. A release does not change what contrib shows: that takes a pull
+request there moving the submodule, for notable versions only. Never commit
+to the branch by hand.
 
 ## A puzzles release
 

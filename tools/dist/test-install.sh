@@ -290,6 +290,29 @@ run "$K" r3 --yes --parts=puzzles || no "installer exit status"
 check "the pack installed alone" test -f "$K/$P/packs/puzzles.sqlite"
 check "the plugin left as it is" test ! -e "$K/$P/version.txt"
 
+echo "the koreader-contrib branch (contrib-branch.sh)"
+# a repository and its remote of their own
+git init -q --bare "$T/contrib-remote.git"
+git init -q "$T/contrib"
+contrib() { # plugin archive, version, remote (optional)
+    env GIT_DIR="$T/contrib/.git" GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com \
+        GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com \
+        tools/dist/contrib-branch.sh "$1" "$2" "${3:-$T/contrib-remote.git}" > "$T/contrib.log" 2>&1
+}
+on_branch() { git --git-dir="$T/contrib-remote.git" "$@"; }
+contrib "$T/r1/paperknight-plugin-v1.tar.gz" v1 || no "contrib-branch exit status"
+check "the plugin at the root" on_branch cat-file -e koreader-contrib:_meta.lua
+check "its version" test "$(on_branch show koreader-contrib:version.txt)" = v1
+check "the licence" on_branch cat-file -e koreader-contrib:LICENSE
+check "the README of the branch" bash -c "git --git-dir='$T/contrib-remote.git' show koreader-contrib:README.md | cmp -s - tools/dist/contrib-README.md"
+first="$(on_branch rev-parse koreader-contrib)"
+contrib "$T/r1/paperknight-plugin-v1.tar.gz" v1 || no "contrib-branch exit status"
+check "the same version again: no new commit" test "$(on_branch rev-parse koreader-contrib)" = "$first"
+contrib "$T/r2/paperknight-plugin-v2.tar.gz" v2 || no "contrib-branch exit status"
+check "the next version" test "$(on_branch show koreader-contrib:version.txt)" = v2
+check "on top of the previous one" test "$(on_branch rev-parse koreader-contrib^)" = "$first"
+check "a remote that fails is an error" bash -c "! GIT_DIR='$T/contrib/.git' tools/dist/contrib-branch.sh '$T/r2/paperknight-plugin-v2.tar.gz' v2 '$T/nowhere.git' 2>/dev/null"
+
 # --- the short address (site/install.sh): runs the release's installer ------
 mkdir -p "$T/boot"
 printf '#!/bin/sh\necho "installer args: $*"\nexit 3\n' > "$T/boot/install.sh"
