@@ -3,16 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paperknight</title>
-<meta name="description" content="Offline chess training for e-ink readers: puzzles, studies, an openings trainer, an analysis board and Stockfish, as a KOReader plugin for the Kindle Paperwhite.">
+<title>Paperknight: an offline chess trainer for e-readers</title>
+<meta name="description" content="A KOReader plugin for Kindle, Kobo and PocketBook: puzzles, your own openings with spaced repetition, master games, studies and Stockfish. Works offline, no account.">
+<link rel="canonical" href="https://corentingi.github.io/paperknight/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://corentingi.github.io/paperknight/">
+<meta property="og:title" content="Paperknight: an offline chess trainer for e-readers">
+<meta property="og:description" content="Puzzles, your own openings, master games and Stockfish on a Kindle, Kobo or PocketBook, with KOReader.">
+<meta property="og:image" content="https://corentingi.github.io/paperknight/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Paperknight: a solved puzzle and a master game on an e-reader's screen">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <p class="kicker">KOReader plugin · made for the Kindle Paperwhite</p>
+    <p class="kicker">KOReader plugin · Kindle, Kobo, PocketBook</p>
     <h1>Paperknight</h1>
-    <p class="lede">Offline chess training for e-ink readers: rated puzzles, Lichess studies, your own opening repertoire with spaced repetition, an analysis board and Stockfish.</p>
+    <p class="lede">An offline chess trainer for e-readers. Solve puzzles, drill your own openings, guess the moves of the masters and play Stockfish.</p>
     <p class="actions">
       <a class="button primary" href="#install">Install</a>
       <a class="button" href="https://github.com/corentingi/paperknight">Source on GitHub</a>
@@ -24,13 +34,14 @@
   <section class="wrap">
     <div class="shots">
       <figure><img src="screenshots/puzzle.png" alt="A solved puzzle: the board with a tick on the last piece moved, its themes and the rating change" loading="lazy"><figcaption>Puzzles</figcaption></figure>
-      <figure><img src="screenshots/study.png" alt="A study chapter with the move list beside the board and the annotator's comment" loading="lazy"><figcaption>Studies</figcaption></figure>
       <figure><img src="screenshots/openings.png" alt="The openings drill: the opening's name in the title bar and the moves played" loading="lazy"><figcaption>Openings</figcaption></figure>
+      <figure><img src="screenshots/games.png" alt="Guess the move in the Opera Game: Morphy's move found" loading="lazy"><figcaption>Master games</figcaption></figure>
+      <figure><img src="screenshots/study.png" alt="A study chapter with the move list beside the board and the annotator's comment" loading="lazy"><figcaption>Studies</figcaption></figure>
       <figure><img src="screenshots/analysis.png" alt="The analysis board with an Italian Game and its name" loading="lazy"><figcaption>Analysis board</figcaption></figure>
       <figure><img src="screenshots/play.png" alt="A game against Stockfish, as Black" loading="lazy"><figcaption>Play</figcaption></figure>
-      <figure><img src="screenshots/games.png" alt="Guess the move in the Opera Game: Morphy's move found" loading="lazy"><figcaption>Master games</figcaption></figure>
       <figure><img src="screenshots/stats.png" alt="Puzzle results per theme as bars" loading="lazy"><figcaption>Puzzle stats</figcaption></figure>
       <figure><img src="screenshots/night.png" alt="A puzzle in night mode" loading="lazy"><figcaption>Night mode</figcaption></figure>
+      <figure><img src="screenshots/zen.png" alt="Zen mode, two players face to face with a clock" loading="lazy"><figcaption>Zen mode</figcaption></figure>
     </div>
   </section>
 
@@ -38,19 +49,21 @@
     <h2>What it does</h2>
     <ul>
       <li><strong>Puzzles</strong> from the Lichess database, picked around your rating. Theme filter, hints, and missed puzzles that come back after 3, 7 and 21 days. Stats per theme.</li>
-      <li><strong>Studies</strong>: any PGN or Lichess study, with variations, comments, arrows and interactive lessons.</li>
       <li><strong>Openings</strong>: drill your own repertoire with spaced repetition. The moves you know are played for you.</li>
+      <li><strong>Master games</strong>: guess the moves of 75 famous games, from the Immortal Game to Ding – Gukesh. Good alternatives count too.</li>
+      <li><strong>Studies</strong>: any PGN or Lichess study, with variations, comments, arrows and interactive lessons.</li>
       <li><strong>Analysis board</strong> with Stockfish's evaluation and best line. Save a line as a study.</li>
       <li><strong>Play</strong> against Stockfish at the strength you choose, or two players on one e-reader.</li>
-      <li><strong>Master games</strong>: guess the moves of 75 famous games, from the Immortal Game to Ding – Gukesh. Good alternatives count too.</li>
       <li><strong>Made for e-ink</strong>: moves don't flash. Night mode. Opening names. Links become QR codes.</li>
     </ul>
-    <p class="note">No account, no tracking, no network needed once installed.</p>
+    <p class="note">No account, no tracking, no network needed once installed. For games on Lichess, see <a href="https://github.com/beater-studios/ink_knight.koplugin">Ink Knight</a>.</p>
   </section>
 
   <section class="wrap" id="install">
     <h2>Install</h2>
-    <p>You need an e-reader with <a href="https://koreader.rocks">KOReader</a>: a jailbroken Kindle, a Kobo, a PocketBook… Tested on a Kindle Paperwhite 3. Users report it works on a Kindle Scribe 2024 (<a href="https://github.com/corentingi/paperknight/blob/main/docs/devices.md">devices</a>). On another one, <a href="https://github.com/corentingi/paperknight/issues/new/choose">say how it went</a>.</p>
+    <p>You need an e-reader with <a href="https://koreader.rocks">KOReader</a>: a jailbroken Kindle, a Kobo, a PocketBook… Tested on a Kindle Paperwhite 3. A user reports it works on a Kindle Scribe 2024 (<a href="https://github.com/corentingi/paperknight/blob/main/docs/devices.md">devices</a>). On another one, <a href="https://github.com/corentingi/paperknight/issues/new/choose">say how it went</a>.</p>
+    <h3>From KOReader</h3>
+    <p>With the <a href="https://github.com/omer-faruq/appstore.koplugin">App Store plugin</a>, search for <code>paperknight</code> and install it from the repository. Restart KOReader. <strong>Paperknight</strong> is in the Tools menu. Open <strong>Puzzles</strong> and tap <strong>Download</strong> to get the puzzles. For Stockfish (ARMv7 e-readers), go to <em>Settings… → Stockfish: install…</em>.</p>
     <h3>Over USB</h3>
     <p>Download <code>paperknight-&lt;version&gt;-usb.zip</code> from the <a href="https://github.com/corentingi/paperknight/releases/latest">latest release</a> and unzip it. Connect the e-reader and copy <strong>what is inside</strong> the zip's <code>koreader</code> folder (<code>plugins</code>, <code>fonts</code>, <code>paperknight</code>) into the device's KOReader folder: <code>koreader</code> on a Kindle, <code>.adds/koreader</code> on a Kobo, <code>applications/koreader</code> on a PocketBook. Don't replace the folder itself: on a Mac, Finder would delete KOReader's files. Restart KOReader. <strong>Paperknight</strong> is in the Tools menu. The zip includes the puzzles and <strong>Stockfish</strong> for ARMv7 e-readers.</p>
     <h3>In a terminal</h3>
