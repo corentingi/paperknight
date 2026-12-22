@@ -59,6 +59,11 @@ case "$*" in
         else
             echo "plugin|v1|v9.9.9|2048"; echo "puzzles|2026-01-01|2026-01-01|10"; echo "stockfish||sf_18|1048576"
         fi ;;
+    *--parts=puzzles)
+        echo "$*" > "$KOREADER_DIR/applied"
+        if [ -f "$KOREADER_DIR/slow" ]; then sleep 2; fi
+        if [ -f "$KOREADER_DIR/fail" ]; then echo "Download failed (x): nothing changed."; exit 1; fi
+        mkdir -p "$KOREADER_DIR/packs"; cp "$KOREADER_DIR/pack" "$KOREADER_DIR/packs/puzzles.sqlite" ;;
     *--parts=*)
         echo "$*" > "$KOREADER_DIR/applied"
         if [ -f "$KOREADER_DIR/hang" ]; then echo "Downloading x"; sleep 5; fi
@@ -238,4 +243,64 @@ esac
     h.tapWidget(h.findButton(quick, "Settings…"))
     h.settle()
     h.check(top().name == "paperknight_settings", "settings from the quick settings")
+
+    -- 7. No puzzle pack (the plugin installed from its repository, by
+    -- KOReader's App Store plugin): Puzzles offers to download it.
+    local app = PkNav.app
+    local packs_dir = app.packsDir
+    os.execute("cp '" .. packs_dir(app) .. "/puzzles.sqlite' '" .. k .. "/pack'")
+    app.packsDir = function() return k .. "/packs" end
+    PkUpdate.url_override = "file://" .. root .. "/install.sh"
+    os.remove(k .. "/uptodate")
+    restart = nil
+    local function offered()
+        PkNav.open("puzzles")
+        h.settle()
+        h.check((top().text or ""):find("The puzzles are not on this device yet.", 1, true),
+            "the download is offered: " .. tostring(top().text))
+    end
+    offered()
+    h.shot("puzzles-download")
+    -- a download that fails says why
+    write(k .. "/fail", "")
+    h.tapWidget(exactButton(top(), "Download"))
+    h.check(h.waitFor(function()
+        return (top().text or ""):find("The puzzles could not be downloaded.\nDownload failed (x)", 1, true)
+    end, 10), "failure shown: " .. tostring(top().text))
+    UIManager:close(top())
+    os.remove(k .. "/fail")
+    -- dismissed meanwhile: a message, no screen opened over what the user does
+    write(k .. "/slow", "")
+    offered()
+    h.tapWidget(exactButton(top(), "Download"))
+    h.check(h.waitFor(function() return (top().text or ""):find("Downloading the puzzles (", 1, true) end, 10),
+        "progress shown: " .. tostring(top().text))
+    UIManager:close(top())
+    h.check(h.waitFor(function() return top().text == "The puzzles are installed." end, 10),
+        "said once installed: " .. tostring(top().text))
+    UIManager:close(top())
+    os.remove(k .. "/slow")
+    -- waited for: Puzzles opens
+    os.remove(k .. "/packs/puzzles.sqlite")
+    offered()
+    h.tapWidget(exactButton(top(), "Download"))
+    h.check(h.waitFor(function() return top().pack and top().progress end, 15), "Puzzles opens on the new pack")
+    h.check((read(k .. "/applied") or ""):find("--yes --parts=puzzles\n", 1, true), "the pack only")
+    h.check(not restart, "no restart needed")
+    -- a device that cannot check the certificate is told before the download
+    PkNav.home()
+    os.remove(k .. "/packs/puzzles.sqlite")
+    os.remove(k .. "/data/ca-bundle.crt")
+    os.remove(PkUpdate.workDir() .. "/tls-verified")
+    offered()
+    h.tapWidget(exactButton(top(), "Download"))
+    h.check(h.waitFor(function()
+        return (top().text or ""):find("could not check the download's certificate", 1, true)
+    end, 10), "unchecked: said first: " .. tostring(top().text))
+    h.check(not read(k .. "/packs/puzzles.sqlite"), "and nothing downloaded yet")
+    h.tapWidget(exactButton(top(), "Download"))
+    h.check(h.waitFor(function() return top().pack and top().progress end, 15), "then Puzzles opens")
+    PkNav.home()
+    h.settle()
+    app.packsDir = packs_dir
 end

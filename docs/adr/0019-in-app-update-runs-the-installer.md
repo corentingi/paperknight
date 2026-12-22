@@ -63,3 +63,11 @@ devices Paperknight targets have its tools.
   signature check in Lua or in the device's shell (neither has one) and a
   key to keep; it stays open if devices that cannot check certificates
   turn out to be common.
+- (2026-12-22) KOReader's App Store plugin installs Paperknight from its
+  repository, which has no puzzle pack, Stockfish, `version.txt` or
+  `update-url.txt`. *Puzzles* then offers to download the pack with the same
+  installer (`--yes --parts=puzzles`), without a restart since the plugin's
+  files stay. The plugin itself is not replaced there: the repository can be
+  ahead of the latest release. An install record whose pack or Stockfish is
+  gone (the plugin's folder deleted, then installed again) no longer counts
+  as installed.

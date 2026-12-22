@@ -38,8 +38,8 @@ msgid "Master games"
 msgstr "Parties de maîtres"
 
 #: main.lua:111
-msgid "No puzzle pack found."
-msgstr "Aucun pack de problèmes trouvé."
+msgid "The puzzle pack cannot be opened."
+msgstr "Le pack de problèmes ne s’ouvre pas."
 
 #: main.lua:111
 msgid "Copy puzzles.sqlite to:"
@@ -88,10 +88,6 @@ msgstr "Position sur Lichess…"
 #: pkanalysis.lua:583
 msgid "Save line as a study…"
 msgstr "Enregistrer la ligne comme étude…"
-
-#: pkanalysis.lua:616
-msgid "Stockfish is not installed: run the Paperknight installer again and answer yes to Stockfish."
-msgstr "Stockfish n’est pas installé : relancez l’installateur de Paperknight et répondez oui pour Stockfish."
 
 #: pkanalysis.lua:636
 msgid "Position from FEN"
@@ -1563,3 +1559,27 @@ msgstr "Le certificat de GitHub n’a pas pu être vérifié, alors qu’il avai
 #: pkupdate.lua:430
 msgid "Could not check for updates."
 msgstr "Impossible de rechercher des mises à jour."
+
+#: pkupdate.lua:461
+msgid "The puzzles could not be downloaded."
+msgstr "Impossible de télécharger les problèmes."
+
+#: pkupdate.lua:468
+msgid "Downloading the puzzles (%1)…"
+msgstr "Téléchargement des problèmes (%1)…"
+
+#: pkupdate.lua:477
+msgid "The puzzles are installed."
+msgstr "Les problèmes sont installés."
+
+#: pkupdate.lua:482
+msgid "Looking for the puzzles…"
+msgstr "Recherche des problèmes…"
+
+#: pkupdate.lua:494
+msgid "Download"
+msgstr "Télécharger"
+
+#: pkupdate.lua:505
+msgid "The puzzles are not on this device yet.\nDownload them now (about 9 MB, over Wi-Fi)?"
+msgstr "Les problèmes ne sont pas encore sur cet appareil.\nLes télécharger maintenant (environ 9 Mo, en Wi-Fi) ?"

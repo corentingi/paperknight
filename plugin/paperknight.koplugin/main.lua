@@ -98,17 +98,22 @@ function Paperknight:packsDir()
 end
 
 --- Paperknight:startPuzzles()
--- Opens the puzzle screen (ADR-0009). Returns the view, or nil if no pack.
+-- Opens the puzzle screen (ADR-0009). Returns the view, or nil if no pack
+-- (its download is offered).
 function Paperknight:startPuzzles()
     local PkProgress = require("pkprogress")
     local PkPuzzlePack = require("pkpuzzlepack")
     local PkPuzzleView = require("pkpuzzleview")
     local pack_path = self:packsDir() .. "/puzzles.sqlite"
+    if require("libs/libkoreader-lfs").attributes(pack_path, "mode") ~= "file" then
+        require("pkupdate").offerPuzzles(function() PkNav.open("puzzles") end)
+        return nil
+    end
     local pack, err = PkPuzzlePack.open(pack_path)
     if not pack then
         Logger.warn("Paperknight:", err)
         UIManager:show(infoMessage:new{
-            text = _("No puzzle pack found.") .. "\n" .. _("Copy puzzles.sqlite to:") .. "\n" .. self:packsDir()
+            text = _("The puzzle pack cannot be opened.") .. "\n" .. _("Copy puzzles.sqlite to:") .. "\n" .. self:packsDir()
                 .. "\n\n(" .. tostring(err) .. ")",
         })
         return nil

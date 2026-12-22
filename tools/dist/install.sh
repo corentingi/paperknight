@@ -74,8 +74,13 @@ first_line() { # file
 }
 
 # the installed version of a part, "?" when installed by an older installer
-# (no record), empty when not installed
+# (no record), empty when not installed (also when only the record is left:
+# the plugin's folder deleted, then installed another way)
 installed_version() {
+    case "$1" in
+        puzzles) [ -f "$PLUGIN/packs/puzzles.sqlite" ] || return 0 ;;
+        stockfish) [ -f "$PLUGIN/bin/stockfish" ] || return 0 ;;
+    esac
     if [ -f "$STATE/$1" ]; then
         first_line "$STATE/$1"
         return

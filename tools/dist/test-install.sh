@@ -279,6 +279,17 @@ run "$K" r3 -y || no "installer exit status"
 check "plugin updated" has "$K/$P/version.txt" v3
 check "pack not downloaded again" bash -c "! grep -q 'Downloading paperknight-puzzles' '$T/out.log'"
 
+echo "the plugin's folder deleted, then the plugin installed from its repository"
+# (KOReader's App Store plugin): the records are left, the pack and Stockfish
+# are gone; the in-app download asks for the pack alone
+rm -rf "$K/${P:?}/packs/puzzles.sqlite" "$K/$P/bin" "$K/$P/version.txt" "$K/$P/update-url.txt"
+run "$K" r3 --list || no "installer exit status"
+check "the pack is not installed, whatever its record" has "$T/out.log" "puzzles||2026-01-01|"
+check "nor is Stockfish" has "$T/out.log" "stockfish||"
+run "$K" r3 --yes --parts=puzzles || no "installer exit status"
+check "the pack installed alone" test -f "$K/$P/packs/puzzles.sqlite"
+check "the plugin left as it is" test ! -e "$K/$P/version.txt"
+
 # --- the short address (site/install.sh): runs the release's installer ------
 mkdir -p "$T/boot"
 printf '#!/bin/sh\necho "installer args: $*"\nexit 3\n' > "$T/boot/install.sh"

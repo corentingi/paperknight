@@ -34,7 +34,7 @@ clash with Kochess or other plugins in `package.loaded` (ADR-0009).
 | `pksquares.lua` | Square names and ids (`e4` ↔ file × 8 + rank), light and dark squares: pure, re-exported by `pkboard.lua` |
 | `pkgettext.lua` | The plugin's translations: `l10n/<lang>.po` for KOReader's language, then KOReader's catalogue ([translations](translations.md)) |
 | `pkprefs.lua` | The user's on/off preferences (board coordinates, legal moves), saved in `progress.sqlite` |
-| `pkupdate.lua` | In-app update: fetches the latest `install.sh`, shows what changed (`--list`), runs it for those parts (ADR-0019) |
+| `pkupdate.lua` | In-app update: fetches the latest `install.sh`, shows what changed (`--list`), runs it for those parts (ADR-0019); downloads the puzzle pack alone when it is missing |
 | `pkfonts.lua` | Emoji UI fallback font when Noto Emoji is installed (ADR-0017) |
 
 ### Board and screen widgets

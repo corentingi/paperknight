@@ -59,12 +59,13 @@ function PkUpdate.url()
 end
 
 --- The installed Stockfish version (its install record), "" if installed
--- otherwise (built by hand, an older installer), nil if not installed.
+-- otherwise (built by hand, an older installer), nil if not installed (also
+-- when only the record is left: the plugin's folder deleted, then installed
+-- again).
 function PkUpdate.stockfishVersion()
-    local v = readFirstLine(PkUpdate.koreaderDir() .. "/paperknight/.parts/stockfish")
-    if v then return v end
     local lfs = require("libs/libkoreader-lfs")
-    if lfs.attributes(pluginDir() .. "/bin/stockfish", "mode") == "file" then return "" end
+    if lfs.attributes(pluginDir() .. "/bin/stockfish", "mode") ~= "file" then return nil end
+    return readFirstLine(PkUpdate.koreaderDir() .. "/paperknight/.parts/stockfish") or ""
 end
 
 PkUpdate.LABELS = {
@@ -338,13 +339,17 @@ function PkUpdate.apply(parts, release)
     end, PkUpdate.APPLY_TIMEOUT)
 end
 
+local function uncheckedText()
+    return _("This device could not check the download's certificate"
+        .. " (its curl is too old): it is downloaded without that check.")
+end
+
 --- The installer's answer: up to date, or what it would change (with the
 -- release notes when the plugin changes).
 function PkUpdate.offer(parts, release, notes, unverified)
     local ConfirmBox = require("ui/widget/confirmbox")
     local changes, stockfish = PkUpdate.plan(parts)
-    local unchecked = _("This device could not check the download's certificate"
-        .. " (its curl is too old): it is downloaded without that check.")
+    local unchecked = uncheckedText()
     if #changes == 0 and not stockfish then
         -- said here too: a check with nothing to install still tells whether it was checked
         info(T(_("Paperknight is up to date (%1)."), release or "?") .. (unverified and ("\n\n" .. unchecked) or ""))
@@ -413,10 +418,11 @@ function PkUpdate.verified()
     return readFirstLine(PkUpdate.workDir() .. "/tls") == "verified"
 end
 
---- Downloads the latest installer and asks it what changed.
-function PkUpdate.fetchAndCheck()
+-- Downloads the latest installer and asks it for its parts: `done(parts,
+-- script)`, or a message starting with `failed` when it cannot.
+local function fetchList(message, failed, done)
     busy()
-    info(_("Checking for updates…"))
+    info(message)
     local file = installer()
     local cmd = PkUpdate.fetchCmd(file, PkUpdate.url()) .. " && " .. installerCmd("--list")
     PkUpdate.run(cmd, function(ok, output, timed_out)
@@ -427,19 +433,81 @@ function PkUpdate.fetchAndCheck()
                 why = _("GitHub's certificate could not be checked, though it could before on this device."
                     .. " Not updating: try again later.")
             end
-            info(_("Could not check for updates.") .. "\n" .. why)
+            info(failed .. "\n" .. why)
             return
         end
-        local script = readFile(file)
-        PkUpdate.offer(PkUpdate.parseList(output), PkUpdate.parseVersion(script),
-            PkUpdate.parseNotes(script, PkUpdate.NOTES_MAX_LINES), not PkUpdate.verified())
+        done(PkUpdate.parseList(output), readFile(file))
     end, PkUpdate.CHECK_TIMEOUT)
+end
+
+--- Downloads the latest installer and asks it what changed.
+function PkUpdate.fetchAndCheck()
+    fetchList(_("Checking for updates…"), _("Could not check for updates."), function(parts, script)
+        PkUpdate.offer(parts, PkUpdate.parseVersion(script),
+            PkUpdate.parseNotes(script, PkUpdate.NOTES_MAX_LINES), not PkUpdate.verified())
+    end)
 end
 
 --- "Check for updates…": goes online (KOReader turns Wi-Fi on), then checks.
 function PkUpdate.check()
     if PkUpdate.busy then return end
     require("ui/network/manager"):runWhenOnline(PkUpdate.fetchAndCheck)
+end
+
+---------------------------------------------------------------------------
+-- The puzzle pack alone: a plugin installed from its repository (KOReader's
+-- App Store plugin) comes without it
+
+local function puzzlesFailed() return _("The puzzles could not be downloaded.") end
+
+-- Installs the pack `part`; `after()` once it is there, unless the user
+-- dismissed the progress message to do something else (then a message).
+-- The plugin's own files stay: no restart needed.
+local function installPuzzles(part, after)
+    busy()
+    info(T(_("Downloading the puzzles (%1)…"), PkUpdate.human(part.size)))
+    PkUpdate.run(installerCmd("--yes --parts=puzzles"), function(ok, output, timed_out)
+        local waiting = require("ui/uimanager"):isWidgetShown(PkUpdate.message)
+        idle()
+        if not ok then
+            info(puzzlesFailed() .. "\n" .. failure(output, timed_out))
+            return
+        end
+        os.remove(installer())
+        if waiting then after() else info(_("The puzzles are installed.")) end
+    end, PkUpdate.APPLY_TIMEOUT)
+end
+
+function PkUpdate.fetchPuzzles(after)
+    fetchList(_("Looking for the puzzles…"), puzzlesFailed(), function(parts)
+        local part
+        for _, p in ipairs(parts) do
+            if p.part == "puzzles" then part = p end
+        end
+        if not part then
+            info(puzzlesFailed())
+        elseif PkUpdate.verified() then
+            installPuzzles(part, after)
+        else
+            show(require("ui/widget/confirmbox"):new{
+                text = uncheckedText(),
+                ok_text = _("Download"),
+                ok_callback = function() installPuzzles(part, after) end,
+            })
+        end
+    end)
+end
+
+--- No puzzle pack on the device: offers to download it, then `after()`.
+function PkUpdate.offerPuzzles(after)
+    if PkUpdate.busy then return end
+    show(require("ui/widget/confirmbox"):new{
+        text = _("The puzzles are not on this device yet.\nDownload them now (about 9 MB, over Wi-Fi)?"),
+        ok_text = _("Download"),
+        ok_callback = function()
+            require("ui/network/manager"):runWhenOnline(function() PkUpdate.fetchPuzzles(after) end)
+        end,
+    })
 end
 
 return PkUpdate

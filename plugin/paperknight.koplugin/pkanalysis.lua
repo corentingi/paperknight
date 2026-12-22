@@ -613,7 +613,7 @@ function PkAnalysis:toggleEngine(restoring)
         require("pkutils").memoryLine(self.engine and self.engine.pid, "engine"))
     if self.engine_missing then
         UIManager:show(InfoMessage:new{
-            text = _("Stockfish is not installed: run the Paperknight installer again and answer yes to Stockfish."),
+            text = _("Stockfish is not installed: Settings → Stockfish: install…"),
         })
         return
     end
